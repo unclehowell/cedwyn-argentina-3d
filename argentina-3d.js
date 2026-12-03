@@ -248,7 +248,7 @@ function archAt(m, w, h) { // dark round-arched opening with a lime reveal
 
 M.lawn = new THREE.MeshStandardMaterial({ map: lawnTex, roughness: 1 }); lawnTex.repeat.set(1, 1); UV_SCALE.lawn = 1.5;
 M.gravel = new THREE.MeshStandardMaterial({ map: gravelTex, roughness: 1 }); UV_SCALE.gravel = 2.0;
-const SITE = { x: -5687.5, z: -3441.4, rotation: 147.5 * Math.PI / 180 };
+const SITE = { x: -5687.5, z: -3441.4, rotation: 147.3 * Math.PI / 180 };
 let siteX = 0, siteY = 0, siteZ = 0;
 const farmGroup = new THREE.Group(); farmGroup.rotation.y = SITE.rotation; scene.add(farmGroup);
 farm();
