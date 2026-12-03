@@ -41,7 +41,7 @@
   // if it loads but nothing has replaced "Loading…" after 45 s, say the same. - Claude seat
   const st = document.getElementById('st');
   const fail = msg => { if (!st) return; st.classList.add('error'); st.innerHTML = ''; st.append(msg + ' '); const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Try again'; b.onclick = () => location.reload(); st.append(b); };
-  import('./argentina-3d.js?v=0.5.1').catch(e => { console.error('Argentina 3D engine module failed to load', e); fail('The 3D view could not start (' + (e && e.message ? e.message : e) + ').'); });
+  import('./argentina-3d.js?v=0.6.0').catch(e => { console.error('Argentina 3D engine module failed to load', e); fail('The 3D view could not start (' + (e && e.message ? e.message : e) + ').'); });
   setTimeout(() => { if (st && /^Loading/.test(st.textContent.trim())) fail('The 3D view is taking too long to load.'); }, 45000);
 </script>
 <script type="module" src="records.js?v=0.3.0"></script>
