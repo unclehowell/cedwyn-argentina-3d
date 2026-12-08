@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "origin": {
     "lat": -42.82534225706972,
     "lon": -64.94634193560334,
@@ -38,7 +38,7 @@
     "layout": "BLD1, uint32 count, then per building int16 x*2, int16 z*2, uint16 w*10, uint16 l*10, uint8 angle (0-255 = 0-180 deg, about +y), uint8 height*4"
   },
   "coast": {
-    "nearest_m": 2344,
+    "nearest_m": 2341,
     "point": [
       -42.794364,
       -64.987233
@@ -66,23 +66,23 @@
     "Coastline and roads: © OpenStreetMap contributors (ODbL), read 11 Nov 2026"
   ],
   "replica_site": {
-    "lat": -42.794364,
-    "lon": -65.015895,
+    "lat": -42.795263762758076,
+    "lon": -65.0158954128792,
     "x_m": -5687.5,
-    "z_m": -3441.4,
+    "z_m": -3341.4,
     "city_centre": [
       -42.76597,
       -65.03363
     ],
-    "city_distance_m": 3473,
+    "city_distance_m": 3564,
     "coast_point_estimate": [
       -42.794364,
       -64.987233
     ],
-    "coast_distance_m": 2344,
-    "city_bearing_deg": 335.4,
-    "coast_bearing_deg": 90,
+    "coast_distance_m": 2341,
+    "city_bearing_deg": 336,
+    "coast_bearing_deg": 87.6,
     "front_bearing_deg": 32.7,
-    "method": "Selected against the existing 9.77 m/pixel cover raster to match the Welsh house-to-city and house-to-coast distances. Coast point is a raster-derived approximation, not a survey-grade coastline measurement."
+    "method": "Moved 100 m south from the previous replica origin after checking the 29,416 mapped building footprints. The selected point has no mapped building footprint within a 45 m clearance test (including footprint half-diagonals); nearest building centre is about 80 m away. The 147.3° farmstead rotation is unchanged. Approximate city/coast distances remain about 3.56 km and 2.34 km; this is a reconstruction placement, not a land-parcel or ownership claim."
   }
 }
