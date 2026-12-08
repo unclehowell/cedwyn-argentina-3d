@@ -1,4 +1,4 @@
-// Great House II · Patagonia — 3D world (separate from the Wales world). v0.6.0 (site position and frontage aligned to the Welsh setting)
+// Great House II · Patagonia — 3D world (separate from the Wales world). v0.7.0 (farmstead moved 100 m south to a clearer footprint)
 // Tŷ Mawr reconstructed from the 1974 measured survey and the family-album photographs shown on the Patagonia pages.
 // Every dimension marked GUESS in SOURCES (see sources.json) is a best guess, not evidence. — Sion's Tab agent
 import * as THREE from "three";
@@ -13,7 +13,7 @@ const coarse = matchMedia("(pointer:coarse)").matches || Math.min(screen.width, 
 const LOW = coarse || Q.has("low");
 // v0.6.0: the terrain rasters keep their original map origin; the replica house is placed at
 // data/landscape.json.replica_site so its city/coast distances match Great House Farm in Wales.
-const LAT = -42.794364, LON = -65.015895, TZ = -3;
+const LAT = -42.795264, LON = -65.015895, TZ = -3;
 const canvas = $("c"), stage = $("stage");
 
 // ---------- renderer ----------
@@ -248,7 +248,7 @@ function archAt(m, w, h) { // dark round-arched opening with a lime reveal
 
 M.lawn = new THREE.MeshStandardMaterial({ map: lawnTex, roughness: 1 }); lawnTex.repeat.set(1, 1); UV_SCALE.lawn = 1.5;
 M.gravel = new THREE.MeshStandardMaterial({ map: gravelTex, roughness: 1 }); UV_SCALE.gravel = 2.0;
-const SITE = { x: -5687.5, z: -3441.4, rotation: 147.3 * Math.PI / 180 };
+const SITE = { x: -5687.5, z: -3341.4, rotation: 147.3 * Math.PI / 180 };
 let siteX = 0, siteY = 0, siteZ = 0;
 const farmGroup = new THREE.Group(); farmGroup.rotation.y = SITE.rotation; scene.add(farmGroup);
 farm();
@@ -283,7 +283,7 @@ function decodeH(img, h0) { const d = img.data, n = img.width * img.height, out 
   for (let k = 0; k < n; k++) { out[k] = (d[k * 4] * 256 + d[k * 4 + 1]) / 10 - 20 - h0; sea[k] = d[k * 4 + 2] > 127 ? 1 : 0; } return { out, sea }; }
 const land = { buildings: 0, ok: false };
 try {
-  const meta = await (await fetch(new URL("data/landscape.json?v=0.6.0", import.meta.url).href)).json();
+  const meta = await (await fetch(new URL("data/landscape.json?v=0.7.0", import.meta.url).href)).json();
   Object.assign(LS, { n: meta.near.size, x0: meta.near.x0, x1: meta.near.x1, n0: meta.near.n0, n1: meta.near.n1, cell: meta.near.cell_m, h0: meta.h0 });
   const [nearImg, farImg, bld] = await Promise.all([
     pixels(new URL("data/heights.png?v=0.6.0", import.meta.url).href),
