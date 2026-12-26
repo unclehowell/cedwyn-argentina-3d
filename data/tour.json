@@ -1,0 +1,162 @@
+{
+  "version": "0.7.0",
+  "title": {
+    "en": "Argentina construction-through-time tour",
+    "cy": "Taith adeiladu drwy amser yn yr Ariannin",
+    "es": "Recorrido de construcción a través del tiempo en Argentina"
+  },
+  "framing": {
+    "en": "This reconstruction rebuilds Great House Farm on the Patagonian steppe as heritage preservation. The Welsh house was surveyed in 1974 and later demolished. The Argentina model is a museum reconstruction, not a survey of land in Argentina.",
+    "cy": "Mae'r ail-greu hwn yn ailgodi Great House Farm ar steppe Patagonia fel cadwraeth treftadaeth. Arolygwyd y tŷ yng Nghymru ym 1974 ac fe'i dymchwelwyd yn ddiweddarach. Model amgueddfa yw'r un yn yr Ariannin, nid arolwg o dir yn yr Ariannin.",
+    "es": "Esta reconstrucción vuelve a levantar Great House Farm en la estepa patagónica como conservación del patrimonio. La casa galesa se midió en 1974 y más tarde fue demolida. El modelo de Argentina es una reconstrucción de museo, no un relevamiento de tierras en Argentina."
+  },
+  "photos": {
+    "rule": "Only clean Great House Farm Part 1 architectural photographs and clean interior shots. Never nfa-*.webp.",
+    "architectural": {
+      "096": { "src": "photos/album-096.jpg", "caption": { "en": "Album 096: entrance gate, walls and the house beyond.", "cy": "Albwm 096: y giât, y waliau a'r tŷ y tu hwnt.", "es": "Álbum 096: portón, muros y la casa al fondo." } },
+      "098": { "src": "photos/album-098.jpg", "caption": { "en": "Album 098: lime-washed front, timber porch and stone wall.", "cy": "Albwm 098: y ffrynt wedi'i galchu, y porth pren a'r wal gerrig.", "es": "Álbum 098: frente encalado, porche de madera y muro de piedra." } },
+      "099": { "src": "photos/album-099.jpg", "caption": { "en": "Album 099: house front and the pantile range.", "cy": "Albwm 099: ffrynt y tŷ a'r rhes deils coch.", "es": "Álbum 099: frente de la casa y el ala de tejas." } },
+      "101": { "src": "photos/album-101.jpg", "caption": { "en": "Album 101: lime-washed front, chimneys and porch.", "cy": "Albwm 101: y ffrynt wedi'i galchu, y simneiau a'r porth.", "es": "Álbum 101: frente encalado, chimeneas y porche." } },
+      "114": { "src": "photos/album-114.jpg", "caption": { "en": "Album 114: house, garden and pantile range.", "cy": "Albwm 114: y tŷ, yr ardd a'r rhes deils coch.", "es": "Álbum 114: casa, jardín y ala de tejas." } },
+      "128": { "src": "photos/album-128.jpg", "caption": { "en": "Album 128: stable range and yard.", "cy": "Albwm 128: y rhes stablau a'r buarth.", "es": "Álbum 128: establo y patio." } }
+    },
+    "interior": {
+      "103": { "src": "photos/album-103.jpg", "caption": { "en": "Album 103: interior with longcase clock.", "cy": "Albwm 103: tu mewn gyda chloc tal.", "es": "Álbum 103: interior con reloj de pie." } },
+      "105": { "src": "photos/album-105.jpg", "caption": { "en": "Album 105: interior passage.", "cy": "Albwm 105: cyntedd mewnol.", "es": "Álbum 105: pasillo interior." } },
+      "106": { "src": "photos/album-106.jpg", "caption": { "en": "Album 106: interior room with beamed ceiling.", "cy": "Albwm 106: ystafell fewnol â nenfwd trawstiau.", "es": "Álbum 106: sala interior con vigas." } },
+      "108": { "src": "photos/album-108.jpg", "caption": { "en": "Album 108: interior hearth.", "cy": "Albwm 108: aelwyd fewnol.", "es": "Álbum 108: hogar interior." } },
+      "110": { "src": "photos/album-110.jpg", "caption": { "en": "Album 110: interior china cabinets.", "cy": "Albwm 110: cypyrddau llestri.", "es": "Álbum 110: vitrinas de loza." } }
+    }
+  },
+  "stages": [
+    {
+      "id": 0,
+      "photo": "096",
+      "camera": { "pos": [52, 44, 74], "target": [-10, 1, 6] },
+      "title": { "en": "Stage 0 · Bare steppe", "cy": "Cam 0 · Steppe noeth", "es": "Etapa 0 · Estepa desnuda" },
+      "caption": { "en": "The reconstruction begins on bare Patagonian steppe. Nothing of the farm is standing yet.", "cy": "Mae'r ail-greu'n dechrau ar steppe noeth Patagonia. Nid oes dim o'r fferm yn sefyll eto.", "es": "La reconstrucción empieza en la estepa patagónica desnuda. Todavía no se alza nada de la granja." }
+    },
+    {
+      "id": 1,
+      "photo": "096",
+      "camera": { "pos": [28, 36, 48], "target": [-8, 0, 4] },
+      "title": { "en": "Stage 1 · Estate and park outline", "cy": "Cam 1 · Amlinelliad yr ystâd a'r parc", "es": "Etapa 1 · Contorno de la finca y el parque" },
+      "caption": { "en": "The estate and park outline is drawn on the ground. This is a museum layout for the reconstruction, not a surveyed Argentine boundary.", "cy": "Tynnir amlinelliad yr ystâd a'r parc ar y ddaear. Cynllun amgueddfa yw hwn, nid ffin wedi'i harolygu yn yr Ariannin.", "es": "Se traza en el suelo el contorno de la finca y el parque. Es un trazado de museo, no un lindero relevado en Argentina." }
+    },
+    {
+      "id": 2,
+      "photo": "098",
+      "camera": { "pos": [16, 14, 26], "target": [-2, 0.4, 1] },
+      "title": { "en": "Stage 2 · Foundations", "cy": "Cam 2 · Sylfeini", "es": "Etapa 2 · Cimientos" },
+      "caption": { "en": "Foundations follow the 1974 measured plan (EV-0631) and the 26 April 1974 survey notes (EV-0630).", "cy": "Mae'r sylfeini'n dilyn cynllun mesuredig 1974 (EV-0631) a nodiadau arolwg 26 Ebrill 1974 (EV-0630).", "es": "Los cimientos siguen el plano medido de 1974 (EV-0631) y las notas del 26 de abril de 1974 (EV-0630)." }
+    },
+    {
+      "id": 3,
+      "photo": "098",
+      "camera": { "pos": [3, 2.2, 32], "target": [-1, 3.6, 0] },
+      "title": { "en": "Stage 3 · Lime-washed front and stone gable", "cy": "Cam 3 · Ffrynt wedi'i galchu a thalcen carreg", "es": "Etapa 3 · Frente encalado y hastial de piedra" },
+      "caption": { "en": "The lime-washed front and stone gable-end walls rise, as album 098 and 101 show. Window sizes remain a best guess.", "cy": "Mae'r ffrynt wedi'i galchu a waliau'r talcen carreg yn codi, fel y dengys albwm 098 a 101. Amcangyfrif yw maint y ffenestri.", "es": "Se alzan el frente encalado y los muros del hastial de piedra, como muestran los álbumes 098 y 101. El tamaño de las ventanas sigue siendo una estimación." }
+    },
+    {
+      "id": 4,
+      "photo": "101",
+      "camera": { "pos": [3, 2.2, 32], "target": [-1, 3.6, 0] },
+      "title": { "en": "Stage 4 · Roof, three chimneys and porch", "cy": "Cam 4 · To, tair simnai a phorth", "es": "Etapa 4 · Tejado, tres chimeneas y porche" },
+      "caption": { "en": "The slate roof, three chimneys and gabled porch are added from album 098, 099 and 101. The east chimney is shown as brick.", "cy": "Ychwanegir y to llechi, y tair simnai a'r porth talcennog o albwm 098, 099 a 101. Dangosir simnai'r dwyrain fel brics.", "es": "Se añaden el tejado de pizarra, las tres chimeneas y el porche a dos aguas según los álbumes 098, 099 y 101. La chimenea este se muestra de ladrillo." }
+    },
+    {
+      "id": 5,
+      "photo": "128",
+      "camera": { "pos": [-9, 1.7, 80], "target": [-27, 4, 16] },
+      "title": { "en": "Stage 5 · Pantile range, stables, barn, walls and gate", "cy": "Cam 5 · Rhes deils, stablau, ysgubor, waliau a chât", "es": "Etapa 5 · Ala de tejas, establos, granero, muros y portón" },
+      "caption": { "en": "The pantile range, stables, west barn, yard walls and gate follow album 096, 099, 114 and 128. Lengths not measured on a survey are marked as guesses.", "cy": "Mae'r rhes deils, y stablau, yr ysgubor orllewinol, waliau'r buarth a'r giât yn dilyn albwm 096, 099, 114 a 128. Nodir hydoedd nas mesurwyd fel amcangyfrifon.", "es": "El ala de tejas, los establos, el granero oeste, los muros del patio y el portón siguen los álbumes 096, 099, 114 y 128. Las longitudes no medidas se marcan como estimaciones." }
+    },
+    {
+      "id": 6,
+      "photo": "114",
+      "camera": { "pos": [52, 44, 74], "target": [-10, 1, 6] },
+      "title": { "en": "Stage 6 · Gardens, orchard and park walks", "cy": "Cam 6 · Gerddi, perllan a rhodfeydd y parc", "es": "Etapa 6 · Jardines, huerto y paseos del parque" },
+      "caption": { "en": "Gardens, orchard and park walks complete the estate setting. Album 114 shows the house garden. The orchard and walk lines are a museum layout.", "cy": "Mae gerddi, perllan a rhodfeydd y parc yn cwblhau gosodiad yr ystâd. Dengys albwm 114 ardd y tŷ. Cynllun amgueddfa yw'r berllan a llinellau'r rhodfeydd.", "es": "Jardines, huerto y paseos completan el entorno de la finca. El álbum 114 muestra el jardín de la casa. El huerto y los paseos son un trazado de museo." }
+    },
+    {
+      "id": 7,
+      "photo": "108",
+      "camera": { "pos": [18, 10, 28], "target": [0, 2.4, 0] },
+      "title": { "en": "Stage 7 · Museum fit-out and labelled exhibits", "cy": "Cam 7 · Gosod yr amgueddfa ac arddangosion wedi'u labelu", "es": "Etapa 7 · Montaje del museo y piezas etiquetadas" },
+      "caption": { "en": "The farmhouse is fitted as a museum. Every exhibit carries an evidence-grade badge. Interior photographs are clean album rooms, not NFT gallery images.", "cy": "Gosodir y ffermdy fel amgueddfa. Mae bathodyn gradd tystiolaeth ar bob arddangosyn. Lluniau albwm glân yw'r tu mewn, nid delweddau oriel NFT.", "es": "La casa se monta como museo. Cada pieza lleva una insignia de grado de evidencia. Las fotos interiores son salas limpias del álbum, no imágenes de la galería NFT." }
+    },
+    {
+      "id": 8,
+      "photo": "096",
+      "camera": { "pos": [52, 44, 74], "target": [-10, 1, 6] },
+      "title": { "en": "Stage 8 · Completed Cedwyn estate", "cy": "Cam 8 · Ystâd Cedwyn wedi'i chwblhau", "es": "Etapa 8 · Finca Cedwyn terminada" },
+      "caption": { "en": "The completed Cedwyn estate and Great House Farm stand in former glory as a reconstruction. This is heritage preservation of what Wales lost, not a claim of Argentine title.", "cy": "Mae ystâd Cedwyn a Great House Farm wedi'u cwblhau yn sefyll yn eu gogoniant blaenorol fel ail-greadigaeth. Cadwraeth treftadaeth yw hyn o'r hyn a gollodd Cymru, nid hawliad teitl yn yr Ariannin.", "es": "La finca Cedwyn y Great House Farm terminadas se alzan en su antigua prestancia como reconstrucción. Es conservación del patrimonio que Gales perdió, no un título de tierras en Argentina." }
+    }
+  ],
+  "exhibits": [
+    {
+      "id": "museum-park",
+      "grade": "design",
+      "gradeLabel": { "en": "Museum design", "cy": "Dyluniad amgueddfa", "es": "Diseño de museo" },
+      "photo": "108",
+      "title": { "en": "Farmhouse as museum, estate as park", "cy": "Y ffermdy fel amgueddfa, yr ystâd fel parc", "es": "La casa como museo, la finca como parque" },
+      "text": { "en": "The reconstruction presents the farmhouse as a museum and the estate as a park. This is a design for heritage display, not a record that the Argentine site was historically a museum.", "cy": "Mae'r ail-greu'n cyflwyno'r ffermdy fel amgueddfa a'r ystâd fel parc. Dyluniad arddangos treftadaeth yw hyn, nid cofnod bod y safle yn yr Ariannin yn amgueddfa hanesyddol.", "es": "La reconstrucción presenta la casa como museo y la finca como parque. Es un diseño de exposición patrimonial, no un registro de que el sitio argentino fuera históricamente un museo." },
+      "records": []
+    },
+    {
+      "id": "marconi",
+      "grade": "mixed",
+      "gradeLabel": { "en": "Two grades: press held; Postal Museum search not held", "cy": "Dwy radd: y wasg yn cael ei dal; chwiliad yr Amgueddfa Bost heb ei ddal", "es": "Dos grados: prensa conservada; búsqueda del Museo Postal no conservada" },
+      "photo": "103",
+      "title": { "en": "Marconi's May 1897 stay", "cy": "Arhosiad Marconi ym mis Mai 1897", "es": "Estancia de Marconi en mayo de 1897" },
+      "text": { "en": "Family and published accounts place Guglielmo Marconi at Great House Farm in May 1897. EV-0248 is the contemporary Welsh press record for April–July 1897, held as public online copies, dependability 30/100, low / lead only. EV-0449 is the Postal Museum search for GPO and Marconi records, status not held, dependability 45/100. Both grades are shown.", "cy": "Mae cyfrifon y teulu a chyfrifon cyhoeddedig yn gosod Guglielmo Marconi yn Great House Farm ym mis Mai 1897. EV-0248 yw cofnod y wasg Gymreig gyfoes am Ebrill–Gorffennaf 1897, wedi'i ddal fel copïau ar-lein, dibynadwyedd 30/100. EV-0449 yw chwiliad yr Amgueddfa Bost, heb ei ddal, dibynadwyedd 45/100.", "es": "Los relatos familiares y publicados sitúan a Guglielmo Marconi en Great House Farm en mayo de 1897. EV-0248 es el registro de prensa galesa contemporánea de abril–julio de 1897, conservado como copias públicas, fiabilidad 30/100. EV-0449 es la búsqueda del Museo Postal, estado no conservado, fiabilidad 45/100." },
+      "records": [
+        { "id": "EV-0248", "status": "HELD (public online copies)", "dependability": "30/100 — Low / lead only" },
+        { "id": "EV-0449", "status": "not held", "dependability": "45/100 — Moderate" }
+      ]
+    },
+    {
+      "id": "driscoll",
+      "grade": "reported",
+      "gradeLabel": { "en": "Reported association", "cy": "Cysylltiad a adroddwyd", "es": "Asociación referida" },
+      "photo": "128",
+      "title": { "en": "Peerless Jim Driscoll, reported barn association", "cy": "Peerless Jim Driscoll, cysylltiad ysgubor a adroddwyd", "es": "Peerless Jim Driscoll, asociación referida con el granero" },
+      "text": { "en": "EV-2505 records a reported association only: Wikipedia, citing the National Monuments Record for Wales, says Jim Driscoll's first fight was in a barn at Great House Farm. The year is not located. The underlying NMRW citation was not located. This does not establish that the fight took place in a named barn, or its date.", "cy": "Mae EV-2505 yn cofnodi cysylltiad a adroddwyd yn unig: dywed Wicipedia, gan ddyfynnu Cofnod Henebion Cenedlaethol Cymru, mai yn ysgubor Great House Farm y bu ymladdfa gyntaf Jim Driscoll. Ni leolwyd y flwyddyn na'r dyfyniad gwreiddiol.", "es": "EV-2505 registra solo una asociación referida: Wikipedia, citando el National Monuments Record for Wales, dice que la primera pelea de Jim Driscoll fue en un granero de Great House Farm. No se localizó el año ni la cita original." },
+      "records": [
+        { "id": "EV-2505", "status": "REPORTED ASSOCIATION", "dependability": "75/100 — Moderate-high as a catalogue record of the report" }
+      ]
+    },
+    {
+      "id": "giants-1858",
+      "grade": "held",
+      "gradeLabel": { "en": "Primary documents held", "cy": "Dogfennau cynradd wedi'u dal", "es": "Documentos primarios conservados" },
+      "photo": "105",
+      "title": { "en": "Six giants of 1858 and the spur", "cy": "Chwe chewri 1858 a'r sbardun", "es": "Los seis gigantes de 1858 y la espuela" },
+      "text": { "en": "EV-0018 is a 1931 letter held by Museum Wales: about 1858, digging at Llandough Church Farm found a spearhead, a spur, and about six skeletons of big men, later reburied. EV-0140 is the Museum Wales record of the medieval iron spur 63.24/1. The letter is family recollection written decades later; it is not a contemporary excavation report.", "cy": "Llythyr 1931 a ddelir gan Amgueddfa Cymru yw EV-0018: tua 1858, wrth gloddio yn Llandough Church Farm, cafwyd pen gwaywffon, sbardun, a thua chwe sgerbwd o ddynion mawr. EV-0140 yw cofnod y sbardun haearn 63.24/1.", "es": "EV-0018 es una carta de 1931 conservada por Museum Wales: hacia 1858, al cavar en Llandough Church Farm, se hallaron una punta de lanza, una espuela y unos seis esqueletos de hombres grandes. EV-0140 es el registro de la espuela de hierro 63.24/1." },
+      "records": [
+        { "id": "EV-0018", "status": "HELD", "dependability": "60/100 — Moderate-high" },
+        { "id": "EV-0140", "status": "HELD", "dependability": "45/100 — Moderate" }
+      ]
+    },
+    {
+      "id": "soldier-armour",
+      "grade": "not-held",
+      "gradeLabel": { "en": "Not held", "cy": "Heb ei ddal", "es": "No conservado" },
+      "photo": "106",
+      "title": { "en": "Soldier in full armour", "cy": "Milwr mewn arfwisg lawn", "es": "Soldado con armadura completa" },
+      "text": { "en": "EV-0295 is a Museum Wales correspondence record about a reported soldier, horse, visor and lance discovery at Great House Farm. Status: not held. No discovery date is held, and none is invented here.", "cy": "Cofnod gohebiaeth Amgueddfa Cymru yw EV-0295 am ddarganfyddiad milwr, ceffyl, fisor a gwaywffon a adroddwyd. Statws: heb ei ddal. Nid oes dyddiad darganfod yn cael ei ddal, ac ni ddyfeisir un yma.", "es": "EV-0295 es un registro de correspondencia de Museum Wales sobre un hallazgo referido de soldado, caballo, visera y lanza. Estado: no conservado. No se conserva fecha del hallazgo y aquí no se inventa ninguna." },
+      "records": [
+        { "id": "EV-0295", "status": "not held", "dependability": "60/100 — Moderate-high as a catalogue record of the enquiry" }
+      ]
+    },
+    {
+      "id": "roman-villa",
+      "grade": "interpretive",
+      "gradeLabel": { "en": "Interpretive museum ruin", "cy": "Adfail amgueddfa ddeongliadol", "es": "Ruina museística interpretativa" },
+      "photo": "110",
+      "title": { "en": "Interpretive Roman villa ruin", "cy": "Adfail fila Rufeinig ddeongliadol", "es": "Ruina interpretativa de villa romana" },
+      "text": { "en": "The Roman villa ruin in the park is an interpretive museum exhibit. It is labelled as such. It is not a surveyed Argentine Roman site, and it is not presented as excavated fabric from the Welsh villa.", "cy": "Arddangosyn amgueddfa ddeongliadol yw adfail y fila Rufeinig yn y parc. Fe'i labelir felly. Nid safle Rhufeinig wedi'i arolygu yn yr Ariannin mohono, ac ni chaiff ei gyflwyno fel meinwe wedi'i chloddio o'r fila yng Nghymru.", "es": "La ruina de villa romana del parque es una pieza interpretativa de museo. Se etiqueta así. No es un yacimiento romano relevado en Argentina, ni se presenta como fábrica excavada de la villa galesa." },
+      "records": []
+    }
+  ]
+}
