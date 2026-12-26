@@ -1,14 +1,45 @@
 <!doctype html><html lang="en" data-cw-noclip><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Great House II in 3D · Patagonia · Cedwyn</title>
-<meta name="description" content="A 3D world of the Patagonian steppe near Puerto Madryn with Tŷ Mawr, the Great House, reconstructed from the 1974 measured survey and the family album photographs. Real sun for the place and the hour.">
-<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#2b3a4a">
-<link rel="stylesheet" href="argentina-3d.css?v=0.6.1">
+<meta name="description" content="A 3D construction-through-time tour of Great House Farm rebuilt on the Patagonian steppe near Puerto Madryn, from bare ground to the completed museum estate.">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#2b3a4a"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="argentina-3d.css?v=0.7.0">
+<link rel="stylesheet" href="construction-tour.css?v=0.7.0">
 <script type="importmap">{"imports":{"three":"/_ext/cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"/_ext/cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="/_cedwyn/ghf/ghf-boot.js?v=2.1.26"></script></head>
-<body class="a3d"><main id="stage" class="a3d-stage" data-scope="argentina online" aria-label="3D world: Great House II, Patagonia">
+<body class="a3d"><main id="stage" class="a3d-stage" data-scope="argentina online" data-mode="guided" aria-label="3D world: Great House II, Patagonia">
 <h1 class="vh">Great House II in 3D · Patagonia</h1>
 <canvas id="c" tabindex="0" aria-label="3D view of the reconstructed farmhouse and farm buildings on the Patagonian steppe"></canvas>
 <div class="a3d-tl"><span class="chip"><b>Great House II</b> · 3D</span><span id="st" class="chip st">Loading…</span></div>
 <div class="a3d-tr"><button type="button" class="tb" data-open="srcd" aria-haspopup="dialog" title="What each building is based on">ⓘ Sources</button></div>
+<div class="tour-modes" role="group" aria-label="Tour modes">
+ <button type="button" class="tb" id="tour-guided" data-mode="guided" aria-pressed="true">Guided</button>
+ <button type="button" class="tb" id="tour-interactive" data-mode="interactive" aria-pressed="false">Interactive</button>
+ <button type="button" class="tb" id="tour-street" data-mode="street" aria-pressed="false">Street View</button>
+ <button type="button" class="tb sm" data-lang="en" aria-pressed="true">EN</button>
+ <button type="button" class="tb sm" data-lang="cy" aria-pressed="false">CY</button>
+ <button type="button" class="tb sm" data-lang="es" aria-pressed="false">ES</button>
+ <button type="button" class="tb sm" id="tour-fly-toggle" aria-pressed="true">Flywheel</button>
+</div>
+<section class="tour-panel" id="tour-panel" aria-live="polite">
+ <p id="tour-kicker" class="chip"></p>
+ <span id="tour-badge" class="tour-badge" hidden></span>
+ <h2 id="tour-title"></h2>
+ <img id="tour-photo" alt="">
+ <p id="tour-caption"></p>
+ <div class="tour-exhibits" id="tour-exhibit-list"></div>
+ <div class="tour-actions">
+  <button type="button" class="tb" id="tour-back">Skip back</button>
+  <button type="button" class="tb" id="tour-play">Play</button>
+  <button type="button" class="tb" id="tour-next">Next</button>
+ </div>
+</section>
+<div class="tour-joy" id="tour-joy" hidden aria-label="Street View joypad">
+ <button type="button" class="j-up" aria-label="Walk forward">▲</button>
+ <button type="button" class="j-left" aria-label="Strafe left">◀</button>
+ <button type="button" class="j-look" aria-label="Look around">↻</button>
+ <button type="button" class="j-right" aria-label="Strafe right">▶</button>
+ <button type="button" class="j-down" aria-label="Walk back">▼</button>
+</div>
+<aside class="tour-flywheel" id="tour-flywheel" aria-label="Flywheel weeks"></aside>
 <div class="a3d-bar" role="group" aria-label="Views and sun">
  <div class="views"><button type="button" class="tb" data-view="heli">Helicopter</button><button type="button" class="tb" data-view="ground">Ground</button><button type="button" class="tb" data-view="front">Front</button><button type="button" class="tb" data-view="above">Above</button><button type="button" class="tb" data-view="sea" title="From the house towards the sea">Sea</button><button type="button" class="tb" data-view="town" title="From the house towards Puerto Madryn">Town</button><button type="button" class="tb" data-view="area" title="The site, the coast and the town from the air">Area</button></div>
  <label class="sun">☀ <input id="hr" type="range" min="5" max="21.5" step="0.25" value="12" aria-label="Hour of day in Puerto Madryn"> <output id="hrv">12:00</output> <button type="button" id="nowb" class="tb sm" title="The sun as it stands now in Puerto Madryn">now</button></label>
@@ -17,10 +48,14 @@
 <div id="card" class="a3d-card" role="dialog" aria-live="polite" hidden><button type="button" id="cardx" class="x" aria-label="Close">×</button><b id="cardt"></b><p id="cardd"></p></div>
 <noscript><p class="a3d-night">The 3D world needs JavaScript and WebGL.</p></noscript>
 </main>
-<section class="a3d-about">
-<p><b>Tŷ Mawr, rebuilt on the steppe.</b> The farmhouse is drawn to the ground plan of the 1974 measured survey and shaped from the family album photographs; the stable range, cart shed, barn and gate follow the album and the restored paintings on this site. Tap a building to see what it rests on. Anything no photograph shows (the back of the house, heights of the wing, where the outbuildings stood) is a best guess and is marked as one. The replica now stands about 3.5 km from Puerto Madryn's city centre and 2.34 km from the coast, matching the original farm's distances from Cardiff and the sea. Its front faces north-north-east, between the city and the coast. Use Sea, Town and Area to look out from the site.</p>
+<section class="a3d-about tour-read" id="read-tour">
+<p id="tour-framing"><b>Tŷ Mawr, rebuilt on the steppe.</b> The farmhouse is drawn to the ground plan of the 1974 measured survey and shaped from the family album photographs; the stable range, cart shed, barn and gate follow the album and the restored paintings on this site. Tap a building to see what it rests on. Anything no photograph shows (the back of the house, heights of the wing, where the outbuildings stood) is a best guess and is marked as one. The replica now stands about 3.5 km from Puerto Madryn's city centre and 2.34 km from the coast, matching the original farm's distances from Cardiff and the sea. Its front faces north-north-east, between the city and the coast. Use Sea, Town and Area to look out from the site.</p>
 <p lang="es">Tŷ Mawr, reconstruida sobre la estepa cerca de Puerto Madryn a partir del relevamiento de 1974 y del álbum familiar. Toque un edificio para ver en qué se basa; lo que ninguna foto muestra es una estimación y así se indica. La réplica está a unos 3,5 km del centro de Puerto Madryn y a 2,34 km de la costa, reproduciendo las distancias de la granja original respecto de Cardiff y del mar. Su frente mira al nor-noreste, entre la ciudad y la costa.</p>
-<p class="cr">Reconstruction, not a survey of land in Argentina · Sun and sky computed for Puerto Madryn (42.8° S) at the chosen hour · Three.js · Wall and stone textures taken from album photograph 098 · Terrain Tiles · © OpenStreetMap contributors · Microsoft building footprints (ODbL) · v0.6.1 <button type="button" class="tb sm" data-open="chg" aria-haspopup="dialog" title="Changelog">ⓘ</button></p>
+<h2>Construction-through-time stages</h2>
+<ol id="tour-read-list"></ol>
+<h2>Heritage exhibits</h2>
+<ol id="tour-read-exhibits"></ol>
+<p class="cr">Reconstruction, not a survey of land in Argentina · Sun and sky computed for Puerto Madryn (42.8° S) at the chosen hour · Three.js · Wall and stone textures taken from album photograph 098 · Photographs: Great House Farm Part 1 albums 096, 098, 099, 101, 114, 128 and clean interiors 103, 105, 106, 108, 110 · Terrain Tiles · © OpenStreetMap contributors · Microsoft building footprints (ODbL) · v0.7.0 <button type="button" class="tb sm" data-open="chg" aria-haspopup="dialog" title="Changelog">ⓘ</button></p>
 </section>
 <dialog id="srcd" class="a3d-modal" aria-label="Sources"><div class="mh"><b>What each part is based on</b><button type="button" class="x" data-close aria-label="Close">×</button></div><div class="mb">
 <table><thead><tr><th>Part</th><th>Evidence</th><th>Best guess</th></tr></thead><tbody>
@@ -34,14 +69,15 @@
 <tr><td>The site: south-east of Puerto Madryn, about 3.5 km from the city centre and 2.34 km from the coast</td><td>The existing Chubut terrain, cover and building map; the replica site is placed separately within it to match the Welsh distances</td><td>The site is a plan, not land held in Argentina</td></tr>
 <tr><td>Landscape round the site: ground, sea, coast, roads and today's buildings</td><td>Terrain Tiles (public elevation data, about 30 m); coastline and roads © OpenStreetMap contributors; building footprints from Microsoft Global ML Building Footprints (2026 release) and OpenStreetMap</td><td>Building heights (one storey unless mapped) and colours; ground detail finer than 30 m</td></tr>
 <tr><td>Poplar windbreak, steppe, tussock grass, shrubs</td><td>Patagonian steppe near Puerto Madryn</td><td>Placement is generated</td></tr>
+<tr><td>Construction-through-time stages 0–8</td><td>1974 plan EV-0631 / EV-0630; album photographs 096, 098, 099, 101, 114, 128</td><td>The stage order is a museum reconstruction sequence, not a dated building account</td></tr>
+<tr><td>Heritage exhibits</td><td>EV-0248, EV-0449, EV-2505, EV-0018, EV-0140, EV-0295, each with its catalogue grade</td><td>The Roman villa ruin is an interpretive museum exhibit</td></tr>
 </tbody></table></div></dialog>
-<dialog id="chg" class="a3d-modal" aria-label="Changelog"><div class="mh"><b>Changelog</b><button type="button" class="x" data-close aria-label="Close">×</button></div><div class="mb"><table><thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead><tbody><tr><td>v0.6.1</td><td>23 Dec 2026</td><td>Farm moved to the centre of its field: was on the field boundary merged with a neighbouring building 20 m away; now about 220 m east and 80 m south, 227 m clear of the nearest building.</td></tr><tr><td>v0.6.0</td><td>3 Dec 2026</td><td>Moved the replica site within the existing, correctly georeferenced Chubut landscape: about 3.5 km from Puerto Madryn's city centre and 2.34 km from the coast, matching Great House Farm's distances from Cardiff and the sea. Turned the farmstead so the house front faces north-north-east, between the city and coast; retargeted the local views and ground cover.</td></tr><tr><td>v0.5.1</td><td>30 Nov 2026</td><td>The 3D view starts reliably: its engine now loads from this site itself. If it cannot start, the page says so and offers Try again instead of showing Loading for ever.</td></tr><tr><td>v0.5.0</td><td>11 Nov 2026</td><td>The landscape round the house is the real one: the ground and cliffs south-east of Puerto Madryn, the sea of Golfo Nuevo 2.67 km to the north-north-east, the coast, the roads and about 29,400 of today's buildings out to the town. The house stands where the 2D map places it. New views: Sea, Town and Area.</td></tr><tr><td>v0.4.0</td><td>8 Nov 2026</td><td>Tŷ Mawr (Great House) now comes from the latest model of the house, checked view by view against the photographs and paintings: the house, the pantile range, the stable range, the west barn, the yard walls and the gate, standing alone on bare steppe. The drawn version stays as a fallback.</td></tr><tr><td>v0.3.0</td><td>6 Nov 2026</td><td>The Sources panel lists the catalogue records the world is drawn from, each linking to its catalogue page. The world now keeps its own copy of those records, refreshed from the catalogue every six hours.</td></tr><tr><td>v0.2.0</td><td>4 Nov 2026</td><td>Tŷ Mawr rebuilt from three photographs: the house with its stone gable-end bay, three chimneys and gabled porch, the attached pantile range, the stable range with green doors and the stone barn with its cart porch to the west, dry-stone walls, gravel yards and the church to the north-east, laid out as the aerial view shows. New views: Helicopter (from the south-east) and Ground (looking at the stables).</td></tr><tr><td>v0.1.0</td><td>4 Nov 2026</td><td>First version: a separate Patagonia world, flat steppe with real sun, sky and haze for Puerto Madryn, and Tŷ Mawr with its outbuildings reconstructed from the 1974 survey and the album photographs.</td></tr></tbody></table></div></dialog>
+<dialog id="chg" class="a3d-modal" aria-label="Changelog"><div class="mh"><b>Changelog</b><button type="button" class="x" data-close aria-label="Close">×</button></div><div class="mb"><table><thead><tr><th>Version</th><th>Date</th><th>What changed</th></tr></thead><tbody><tr><td>v0.7.0</td><td>26 Dec 2026</td><td>Construction-through-time tour: nine stages from bare steppe to the completed museum estate; guided playback, interactive orbit and Street View with joypad; EN/CY/ES captions; heritage exhibits with evidence-grade badges; map-week.xml flywheel loader; data/tymawr-geometry.json restored.</td></tr><tr><td>v0.6.1</td><td>23 Dec 2026</td><td>Farm moved to the centre of its field: was on the field boundary merged with a neighbouring building 20 m away; now about 220 m east and 80 m south, 227 m clear of the nearest building.</td></tr><tr><td>v0.6.0</td><td>3 Dec 2026</td><td>Moved the replica site within the existing, correctly georeferenced Chubut landscape: about 3.5 km from Puerto Madryn's city centre and 2.34 km from the coast, matching Great House Farm's distances from Cardiff and the sea. Turned the farmstead so the house front faces north-north-east, between the city and coast; retargeted the local views and ground cover.</td></tr><tr><td>v0.5.1</td><td>30 Nov 2026</td><td>The 3D view starts reliably: its engine now loads from this site itself. If it cannot start, the page says so and offers Try again instead of showing Loading for ever.</td></tr><tr><td>v0.5.0</td><td>11 Nov 2026</td><td>The landscape round the house is the real one: the ground and cliffs south-east of Puerto Madryn, the sea of Golfo Nuevo 2.67 km to the north-north-east, the coast, the roads and about 29,400 of today's buildings out to the town. The house stands where the 2D map places it. New views: Sea, Town and Area.</td></tr><tr><td>v0.4.0</td><td>8 Nov 2026</td><td>Tŷ Mawr (Great House) now comes from the latest model of the house, checked view by view against the photographs and paintings: the house, the pantile range, the stable range, the west barn, the yard walls and the gate, standing alone on bare steppe. The drawn version stays as a fallback.</td></tr><tr><td>v0.3.0</td><td>6 Nov 2026</td><td>The Sources panel lists the catalogue records the world is drawn from, each linking to its catalogue page. The world now keeps its own copy of those records, refreshed from the catalogue every six hours.</td></tr><tr><td>v0.2.0</td><td>4 Nov 2026</td><td>Tŷ Mawr rebuilt from three photographs: the house with its stone gable-end bay, three chimneys and gabled porch, the attached pantile range, the stable range with green doors and the stone barn with its cart porch to the west, dry-stone walls, gravel yards and the church to the north-east, laid out as the aerial view shows. New views: Helicopter (from the south-east) and Ground (looking at the stables).</td></tr><tr><td>v0.1.0</td><td>4 Nov 2026</td><td>First version: a separate Patagonia world, flat steppe with real sun, sky and haze for Puerto Madryn, and Tŷ Mawr with its outbuildings reconstructed from the 1974 survey and the album photographs.</td></tr></tbody></table></div></dialog>
 <script type="module">
-  // v0.5.1 (bucklerfamily-estate#97): never sit on "Loading…" for ever. If the engine module cannot load, say so and offer a retry;
-  // if it loads but nothing has replaced "Loading…" after 45 s, say the same. - Claude seat
   const st = document.getElementById('st');
   const fail = msg => { if (!st) return; st.classList.add('error'); st.innerHTML = ''; st.append(msg + ' '); const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Try again'; b.onclick = () => location.reload(); st.append(b); };
-  import('./argentina-3d.js?v=0.6.1').catch(e => { console.error('Argentina 3D engine module failed to load', e); fail('The 3D view could not start (' + (e && e.message ? e.message : e) + ').'); });
+  import('./argentina-3d.js?v=0.7.0').catch(e => { console.error('Argentina 3D engine module failed to load', e); fail('The 3D view could not start (' + (e && e.message ? e.message : e) + ').'); });
+  import('./construction-tour.js?v=0.7.0').catch(e => { console.error('Construction tour failed to load', e); });
   setTimeout(() => { if (st && /^Loading/.test(st.textContent.trim())) fail('The 3D view is taking too long to load.'); }, 45000);
 </script>
 <script type="module" src="records.js?v=0.3.0"></script>
