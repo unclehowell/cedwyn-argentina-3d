@@ -1,5 +1,5 @@
 {
-  "version": "0.7.0",
+  "version": "0.9.0",
   "note": "Drawn Tŷ Mawr / Great House Farm reconstruction used by the Argentina 3D world. Survey figures come from EV-0631 and EV-0630. Drawn sizes that no survey or photograph measures are marked guess. Axes: metres, x east, z south, y up, origin at the house centre. This file restores the geometry reference named in argentina-3d.js.",
   "survey": {
     "records": ["EV-0631", "EV-0630"],
@@ -12,6 +12,9 @@
     "stone_gable_bay": { "x": -7.4, "z": 0.6, "ry": 1.5708, "len": 8.2, "dep": 5.4, "eave": 5.0, "pitch_deg": 44, "wall": "stone", "basis": "album 096 / 098" },
     "pantile_range": { "x": 13.5, "z": -0.2, "len": 16.0, "dep": 5.6, "eave": 2.8, "pitch_deg": 33, "roof": "pantile", "basis": "album 099 / 114", "guess": ["length", "doors and windows"] },
     "stable_range": { "x": -20.5, "z": 16.5, "len": 14.0, "dep": 5.6, "eave": 2.9, "pitch_deg": 36, "basis": "album 128", "guess": ["number of doors", "length"] },
+    "north_stable_range": { "x": -20.5, "z": 36.8, "len": 14.0, "dep": 5.6, "eave": 2.9, "pitch_deg": 36, "basis": "owner 27 Dec 2026 from the Tŷ Mawr courtyard painting: stable block on the north side of the courtyard between barn and house as well as the south block, doors facing the courtyard; in the Argentina siting (farm turned 147.3 degrees) this far side of the court is geographical north", "guess": ["length and door count mirror the south stable range"] },
+    "courtyard": { "x": -21, "z": 23.4, "w": 26, "d": 21.5, "basis": "gravel court enclosed by barn, house and the north and south stable blocks" },
+    "pasture": { "acres": 220, "radius_m": 532.3, "basis": "owner 27 Dec 2026: reconstruction sits on 220 acres of green pasture fields, green around and under the farm" },
     "west_barn": { "x": -36.5, "z": 18.5, "len": 16.0, "dep": 7.4, "eave": 4.9, "pitch_deg": 40, "wall": "dressed", "basis": "album 128", "guess": ["length", "height"] },
     "chimneys": [
       { "id": "middle", "x": 0.2, "material": "stone", "basis": "album 098 / 101" },

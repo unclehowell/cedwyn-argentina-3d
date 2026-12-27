@@ -1,12 +1,12 @@
 {
-  "version": "0.7.0",
+  "version": "0.9.0",
   "title": {
     "en": "Argentina construction-through-time tour",
     "cy": "Taith adeiladu drwy amser yn yr Ariannin",
     "es": "Recorrido de construcción a través del tiempo en Argentina"
   },
   "framing": {
-    "en": "This reconstruction rebuilds Great House Farm on the Patagonian steppe as heritage preservation. The Welsh house was surveyed in 1974 and later demolished. The Argentina model is a museum reconstruction, not a survey of land in Argentina.",
+    "en": "This reconstruction rebuilds Great House Farm on 220 acres of green pasture fields near Puerto Madryn as heritage preservation. The Welsh house was surveyed in 1974 and later demolished. The Argentina model is a museum reconstruction, not a survey of land in Argentina.",
     "cy": "Mae'r ail-greu hwn yn ailgodi Great House Farm ar steppe Patagonia fel cadwraeth treftadaeth. Arolygwyd y tŷ yng Nghymru ym 1974 ac fe'i dymchwelwyd yn ddiweddarach. Model amgueddfa yw'r un yn yr Ariannin, nid arolwg o dir yn yr Ariannin.",
     "es": "Esta reconstrucción vuelve a levantar Great House Farm en la estepa patagónica como conservación del patrimonio. La casa galesa se midió en 1974 y más tarde fue demolida. El modelo de Argentina es una reconstrucción de museo, no un relevamiento de tierras en Argentina."
   },
@@ -33,8 +33,8 @@
       "id": 0,
       "photo": "096",
       "camera": { "pos": [52, 44, 74], "target": [-10, 1, 6] },
-      "title": { "en": "Stage 0 · Bare steppe", "cy": "Cam 0 · Steppe noeth", "es": "Etapa 0 · Estepa desnuda" },
-      "caption": { "en": "The reconstruction begins on bare Patagonian steppe. Nothing of the farm is standing yet.", "cy": "Mae'r ail-greu'n dechrau ar steppe noeth Patagonia. Nid oes dim o'r fferm yn sefyll eto.", "es": "La reconstrucción empieza en la estepa patagónica desnuda. Todavía no se alza nada de la granja." }
+      "title": { "en": "Stage 0 · Green pasture fields", "cy": "Cam 0 · Caeau porfa werdd", "es": "Etapa 0 · Campos de pasto verde" },
+      "caption": { "en": "220 acres of green pasture fields are laid out round the site. Nothing of the farm is standing yet.", "cy": "Mae 220 erw o gaeau porfa werdd wedi'u gosod o amgylch y safle. Nid oes dim o'r fferm yn sefyll eto.", "es": "220 acres de campos de pasto verde rodean el sitio. Todavía no se alza nada de la granja." }
     },
     {
       "id": 1,
@@ -68,8 +68,8 @@
       "id": 5,
       "photo": "128",
       "camera": { "pos": [-9, 1.7, 80], "target": [-27, 4, 16] },
-      "title": { "en": "Stage 5 · Pantile range, stables, barn, walls and gate", "cy": "Cam 5 · Rhes deils, stablau, ysgubor, waliau a chât", "es": "Etapa 5 · Ala de tejas, establos, granero, muros y portón" },
-      "caption": { "en": "The pantile range, stables, west barn, yard walls and gate follow album 096, 099, 114 and 128. Lengths not measured on a survey are marked as guesses.", "cy": "Mae'r rhes deils, y stablau, yr ysgubor orllewinol, waliau'r buarth a'r giât yn dilyn albwm 096, 099, 114 a 128. Nodir hydoedd nas mesurwyd fel amcangyfrifon.", "es": "El ala de tejas, los establos, el granero oeste, los muros del patio y el portón siguen los álbumes 096, 099, 114 y 128. Las longitudes no medidas se marcan como estimaciones." }
+      "title": { "en": "Stage 5 · Pantile range, north and south stables, barn, walls and gate", "cy": "Cam 5 · Rhes deils, stablau gogledd a de, ysgubor, waliau a chât", "es": "Etapa 5 · Ala de tejas, establos norte y sur, granero, muros y portón" },
+      "caption": { "en": "The pantile range, the north and south stable blocks round the courtyard between barn and house, the west barn, yard walls and gate follow album 096, 099, 114 and 128 and the courtyard painting. Lengths not measured on a survey are marked as guesses.", "cy": "Mae'r rhes deils, y stablau, yr ysgubor orllewinol, waliau'r buarth a'r giât yn dilyn albwm 096, 099, 114 a 128. Nodir hydoedd nas mesurwyd fel amcangyfrifon.", "es": "El ala de tejas, los establos, el granero oeste, los muros del patio y el portón siguen los álbumes 096, 099, 114 y 128. Las longitudes no medidas se marcan como estimaciones." }
     },
     {
       "id": 6,
