@@ -1,0 +1,254 @@
+{
+ "app": "argentina-3d",
+ "version": "0.10.0",
+ "drawn": "2026-12-27",
+ "centre": {
+  "name": "central catalogue",
+  "mirror": "https://unclehowell.github.io/cedwyn-catalogue/",
+  "rule": "Centre is the source of truth. This slice holds, in full, only the records this webapp uses, drawn one way from the centre; never hand-edit a record here — correct the centre first, then redraw. Sync compares fingerprints and re-pulls only changed records. If the centre is lost, the union of every webapp slice rebuilds it: each record below carries its full payload or the exact local file that holds it, with fingerprint."
+ },
+ "mirror": "https://unclehowell.github.io/cedwyn-argentina-3d/",
+ "canonical": "https://bucklerfamily.estate/argentina-3d/",
+ "records": [
+  {
+   "key": "tymawr-geometry",
+   "kind": "geometry",
+   "file": "data/tymawr-geometry.json",
+   "sha256": "d389f7b2be0bcced5afa3503d6d36a4395c7ad62869894591a81c64cb751fbd6",
+   "payload": {
+    "version": "0.10.0",
+    "note": "Drawn Tŷ Mawr / Great House Farm reconstruction used by the Argentina 3D world. Survey figures come from EV-0631 and EV-0630. Drawn sizes that no survey or photograph measures are marked guess. Axes: metres, x east, z south, y up, origin at the house centre. This file restores the geometry reference named in argentina-3d.js.",
+    "survey": {
+     "records": [
+      "EV-0631",
+      "EV-0630"
+     ],
+     "visit": "26 April 1974",
+     "main_range_m": {
+      "length": 15.2,
+      "depth": 6.0,
+      "axis": "east-west",
+      "basis": "1974 measured plan, scale bar 5 m"
+     },
+     "north_wing_m": {
+      "length": 8.6,
+      "depth": 6.5,
+      "basis": "1974 measured plan"
+     }
+    },
+    "drawn": {
+     "house": {
+      "x": 0,
+      "z": 0,
+      "len": 11.0,
+      "dep": 6.2,
+      "eave": 5.0,
+      "pitch_deg": 40,
+      "wall": "lime",
+      "basis": "album 098 / 099 / 101; survey for the main range",
+      "guess": [
+       "window sizes",
+       "back of the house"
+      ]
+     },
+     "stone_gable_bay": {
+      "x": -7.4,
+      "z": 0.6,
+      "ry": 1.5708,
+      "len": 8.2,
+      "dep": 5.4,
+      "eave": 5.0,
+      "pitch_deg": 44,
+      "wall": "stone",
+      "basis": "album 096 / 098"
+     },
+     "pantile_range": {
+      "x": 13.5,
+      "z": -0.2,
+      "len": 16.0,
+      "dep": 5.6,
+      "eave": 2.8,
+      "pitch_deg": 33,
+      "roof": "pantile",
+      "basis": "album 099 / 114",
+      "guess": [
+       "length",
+       "doors and windows"
+      ]
+     },
+     "stable_range": {
+      "x": -20.5,
+      "z": 0,
+      "len": 14.0,
+      "dep": 5.6,
+      "eave": 2.9,
+      "pitch_deg": 36,
+      "basis": "album 128; owner helicopter image 28 Dec 2026: south block coming off south end of west barn, front level with house",
+      "guess": [
+       "number of doors",
+       "length"
+      ]
+     },
+     "north_stable_range": {
+      "x": -17,
+      "z": -19.2,
+      "len": 14.0,
+      "dep": 5.6,
+      "eave": 2.9,
+      "pitch_deg": 36,
+      "basis": "owner corrected 28 Dec 2026 helicopter image + painting: rear block parallel to south block, separate building not connected to barn, west gable 3.2 m clear of barn east face, set further back than barn extends (back z -22 beyond barn north end -19.2), arched green west gable door, doors south into court",
+      "guess": [
+       "length and door count mirror the south stable range"
+      ],
+      "wall": "stone"
+     },
+     "courtyard": {
+      "x": -19,
+      "z": -9.75,
+      "w": 16.4,
+      "d": 13.3,
+      "basis": "gravel court: west barn and connected south block, separate rear block set further back"
+     },
+     "pasture": {
+      "acres": 220,
+      "radius_m": 532.3,
+      "basis": "owner 27 Dec 2026: reconstruction sits on 220 acres of green pasture fields, green around and under the farm"
+     },
+     "west_barn": {
+      "x": -32.25,
+      "z": -7.9,
+      "len": 22.6,
+      "dep": 10.1,
+      "eave": 4.9,
+      "pitch_deg": 36,
+      "wall": "dressed",
+      "basis": "album 128; owner 28 Dec 2026: barn west of courtyard running north-south, south block connected at south end, rear block separate and further back",
+      "guess": [
+       "length",
+       "height"
+      ],
+      "ry": 1.5708
+     },
+     "chimneys": [
+      {
+       "id": "middle",
+       "x": 0.2,
+       "material": "stone",
+       "basis": "album 098 / 101"
+      },
+      {
+       "id": "east",
+       "x": 5.15,
+       "material": "brick",
+       "basis": "album 099 / 101"
+      },
+      {
+       "id": "west_gable",
+       "x": -7.4,
+       "material": "stone",
+       "basis": "album 098"
+      }
+     ],
+     "porch": {
+      "x": 1.0,
+      "z": 3.1,
+      "w": 2.1,
+      "d": 1.8,
+      "basis": "album 098 / 099 / 101"
+     },
+     "yard_walls": {
+      "basis": "album 096 / 098 / 128",
+      "guess": [
+       "line of each wall"
+      ]
+     },
+     "gate": {
+      "x": 10.25,
+      "z": 13.5,
+      "basis": "album 096"
+     }
+    },
+    "photos": {
+     "architectural": [
+      "096",
+      "098",
+      "099",
+      "101",
+      "114",
+      "128"
+     ],
+     "interior": [
+      "103",
+      "105",
+      "106",
+      "108",
+      "110"
+     ],
+     "source": "https://wayback.bucklerfamily.estate/images/",
+     "forbidden": [
+      "nfa-*.webp"
+     ]
+    }
+   }
+  },
+  {
+   "key": "construction-tour",
+   "kind": "tour",
+   "file": "data/tour.json",
+   "sha256": "815224bfacbbd0fe3b6c027af50f9173f76706e6f23ec6ba277b4df56fcf016f",
+   "note": "Full payload in file; fingerprint is the sync check."
+  },
+  {
+   "key": "north-stable-block",
+   "kind": "building",
+   "centre_id": null,
+   "basis": "Owner corrected 28 Dec 2026 helicopter image + painting: rear block parallel/behind, separate, not connected to barn, gap at west gable, set further back than barn extends; stone, arched gable door; length/doors mirror south, best guess.",
+   "payload": {
+    "centre_local_m": [
+     -17,
+     -19.2
+    ],
+    "length_m": 14.0,
+    "depth_m": 5.6,
+    "eaves_m": 2.9,
+    "pitch_deg": 36,
+    "doors_facing_courtyard": 5,
+    "back_face_z": -22,
+    "doors_facing": "south into courtyard",
+    "west_end_x": -24,
+    "gap_to_barn_m": 3.2,
+    "barn_north_end_z": -19.2,
+    "connected_to_barn": false
+   }
+  },
+  {
+   "key": "pasture-220-acres",
+   "kind": "land",
+   "centre_id": null,
+   "basis": "Owner instruction 27 Dec 2026: reconstruction sits on 220 acres of pasture fields, green around and under it.",
+   "payload": {
+    "acres": 220,
+    "radius_m": 532.3476,
+    "horses_grazing": 16,
+    "sheep_grazing": 48
+   }
+  },
+  {
+   "key": "views",
+   "kind": "views",
+   "payload": {
+    "courtyard": "court between barn and house, north and south stable blocks either side",
+    "pasture": "whole 220-acre circle in one frame"
+   }
+  }
+ ],
+ "flywheel": {
+  "keeps_updated": [
+   "apex front page version equals VERSION (worker 1.1.0 reads HTML fresh)",
+   "github.io mirror serves same VERSION as apex",
+   "slice fingerprints match centre; redraw on change",
+   "north/south stable and pasture wording stays consistent across page, tour and geometry"
+  ],
+  "publish": "one approval bundle only; verify rendered apex and mirror before calling live; queue exact while blocked"
+ }
+}

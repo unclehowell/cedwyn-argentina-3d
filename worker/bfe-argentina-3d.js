@@ -1,20 +1,29 @@
-// bfe-argentina-3d 1.0.0 — serves unclehowell/cedwyn-argentina-3d (main) at https://bucklerfamily.estate/argentina-3d/
+// bfe-argentina-3d 1.1.0 — serves unclehowell/cedwyn-argentina-3d (main) at https://bucklerfamily.estate/argentina-3d/
 // (owner 6 Nov 2026 09:48: no subdomains, paths of bucklerfamily.estate; webapps deploy from their dedicated repos).
-// Same pattern as bfe-catalogue: files come from the repo's main branch (edge-cached 2 min), so a push to main is live
+// Same pattern as bfe-catalogue: files come from the repo's main branch, so a push to main is live
 // within minutes. Nothing else on the zone is touched: the apex router still serves every other path.
+// v1.1.0 (27 Dec 2026): the deployed 1.0.1 served an old pinned index.html (12,215 bytes, v0.6 era)
+// while other files updated, so the front page never showed new versions. HTML and VERSION are now
+// read fresh from main on every request (no edge cache, no-store to the browser); other files keep
+// a short edge cache. Acceptance: apex /argentina-3d/ contains wales-ux.js?v=0.10.0 and the
+// 220-acres text, and x-bfe-app reads argentina-3d 1.1.0.
 // — Sion's Tab agent
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const SRC = 'https://raw.githubusercontent.com/unclehowell/cedwyn-argentina-3d/main/';
 const APEX = 'https://bucklerfamily.estate';
 const BASE = '/argentina-3d/';
+const MIRROR = 'https://unclehowell.github.io/cedwyn-argentina-3d/';
 const TYPES = { html: 'text/html; charset=utf-8', js: 'application/javascript; charset=utf-8', mjs: 'application/javascript; charset=utf-8',
   json: 'application/json; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg',
   jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', ico: 'image/x-icon', txt: 'text/plain; charset=utf-8', xml: 'application/xml; charset=utf-8',
   webmanifest: 'application/manifest+json', woff2: 'font/woff2' };
 const HIDDEN = new Set(['CNAME', '.nojekyll']);
 function hdrs(type, maxAge) {
-  return { 'content-type': type, 'cache-control': 'public, max-age=' + maxAge, 'x-content-type-options': 'nosniff',
-    'access-control-allow-origin': '*', 'referrer-policy': 'no-referrer', 'x-bfe-app': 'argentina-3d ' + VERSION };
+  return { 'content-type': type,
+    'cache-control': maxAge > 0 ? 'public, max-age=' + maxAge : 'no-store',
+    'x-content-type-options': 'nosniff',
+    'access-control-allow-origin': '*', 'referrer-policy': 'no-referrer',
+    'x-bfe-app': 'argentina-3d ' + VERSION, 'x-bfe-source': 'raw-main' };
 }
 function notFound(path) {
   return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found · Great House II in 3D</title>' +
@@ -37,10 +46,13 @@ export default {
     if (rest.split('/').some(s => s === '..' || s === '.' || s.startsWith('.') && s !== '.well-known') || HIDDEN.has(rest)) return notFound(u.pathname);
     const ext = (rest.split('.').pop() || '').toLowerCase();
     const type = TYPES[ext] || 'application/octet-stream';
-    const up = await fetch(SRC + rest.split('/').map(encodeURIComponent).join('/'), { cf: { cacheTtl: 120, cacheEverything: true } });
+    const fresh = ext === 'html' || rest === 'VERSION';
+    const up = await fetch(SRC + rest.split('/').map(encodeURIComponent).join('/'),
+      fresh ? { cf: { cacheTtl: 0, cacheEverything: false } }
+            : { cf: { cacheTtl: 120, cacheEverything: true } });
     if (up.status === 404) return notFound(u.pathname);
-    if (!up.ok) return new Response('The 3D world files could not be read just now (' + up.status + '). Please try again in a minute.', { status: 502, headers: hdrs('text/plain; charset=utf-8', 0) });
-    const maxAge = ext === 'html' ? 60 : 300;
+    if (!up.ok) return Response.redirect(MIRROR + (rest === 'index.html' ? '' : rest), 302); // never a dead page: land on the mirror
+    const maxAge = fresh ? 0 : 300;
     return new Response(request.method === 'HEAD' ? null : up.body, { status: 200, headers: hdrs(type, maxAge) });
   }
 };
