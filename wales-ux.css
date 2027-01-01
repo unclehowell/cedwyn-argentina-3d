@@ -1,4 +1,6 @@
-/* Argentina 3D v0.8.0 — Wales UX: year top-left big fading after 10 s, one-line
+/* Argentina 3D v0.10.1 — Wales UX: year top-left below the header chips (JS sets
+   its top and the rail top from the chip bottom so it never overlaps the
+   acreage line on desktop or mobile) fading after 10 s, one-line
    subtitles at standard size (no initial year), map-skewer rail on the left,
    street joystick bottom-middle, nothing bottom-right. */
 #arg-year{position:absolute;left:14px;top:40px;z-index:7;margin:0;color:#fff;
@@ -27,13 +29,13 @@ body.arg-street #arg-subtitle{bottom:max(196px,calc(env(safe-area-inset-bottom) 
 .a3d-bar{justify-content:flex-start!important} /* views + sun bottom-left; no bottom-right controls */
 .tour-flywheel{right:8px;top:52px} /* top-right only, hidden until toggled */
 /* map-skewer rail, left side, oldest first (Wales left rail 1–N) */
-#arg-rail{position:absolute;left:8px;top:150px;z-index:7;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+#arg-rail{position:absolute;left:8px;top:var(--arg-rail-top,150px);z-index:7;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
 #arg-rail .rail-btn{font:inherit;font-size:12.5px;color:#eef2f5;background:rgba(20,26,32,.68);
  border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:4px 10px;cursor:pointer;
  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-align:left}
 #arg-rail .rail-btn[aria-pressed=true]{background:#d5e9f3;color:#14212e;font-weight:700}
 #arg-rail .rail-btn .op{opacity:.75;font-weight:400}
-#arg-opacity{position:absolute;left:8px;top:150px;z-index:8;display:flex;gap:6px;align-items:center;
+#arg-opacity{position:absolute;left:8px;top:var(--arg-rail-top,150px);z-index:8;display:flex;gap:6px;align-items:center;
  margin-top:calc(var(--rail-h,190px) + 6px);background:rgba(20,26,32,.78);border-radius:999px;
  padding:4px 10px;font-size:12.5px;color:#eef2f5}
 #arg-opacity[hidden]{display:none!important}

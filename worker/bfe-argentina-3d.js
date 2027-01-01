@@ -5,7 +5,7 @@
 // v1.1.0 (27 Dec 2026): the deployed 1.0.1 served an old pinned index.html (12,215 bytes, v0.6 era)
 // while other files updated, so the front page never showed new versions. HTML and VERSION are now
 // read fresh from main on every request (no edge cache, no-store to the browser); other files keep
-// a short edge cache. Acceptance: apex /argentina-3d/ contains wales-ux.js?v=0.10.1 and the
+// a short edge cache. Acceptance: apex /argentina-3d/ contains wales-ux.js?v=0.10.1b and the
 // 220-acres text, and x-bfe-app reads argentina-3d 1.1.0.
 // — Sion's Tab agent
 const VERSION = '1.1.0';
