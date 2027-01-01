@@ -40,8 +40,16 @@ The apex at https://bucklerfamily.estate/argentina-3d/ is served by the Cloudfla
 The Worker reads HTML and `VERSION` fresh from `main`. A push to `main` is not live on the apex until the Worker is deployed
 (manual Cloudflare deploy; no workflow deploys it).
 
-Rollback: revert the merge commit on `main`, then redeploy Worker 1.0.1 in Cloudflare. The mirror at
+Rollback: delete the broken preview deployment, or revert the merge commit on `main`, then redeploy Worker 1.0.1 in Cloudflare. After merge, re-release +0.0.1 from the merged `main` version. The mirror at
 https://unclehowell.github.io/cedwyn-argentina-3d/ and the Pages site https://cedwyn-argentina-3d.pages.dev/ follow `main`.
+
+## Preview checks and standing rules
+
+- Owner standing gate: never show the webapp without the proper bucklerfamily header/footer/theme. The preview loads `https://bucklerfamily.estate/_cedwyn/ghf/ghf-boot.js` (absolute URL); the visual check must confirm the header, footer and theme on desktop and on mobile (390 px).
+- Green pasture is a non-circular parcel fill, set back 600 m inland from the sea and 300 m from the terrain edge. Green fill is only on uninhabited parcels: any parcel that hits a mapped building footprint (8 m clearance) is never green. Parcels are added one by one until the computed total is 220 ± 2.0 acres; the computed acreage, parcel count and farm-to-centroid distance are shown on screen and in Sources. The farm model sits at the centre.
+- Verify the externally rendered preview before relaying its URL: 3D starts, 12:00 sun renders, header/footer/theme present, green parcels inland with no building parcel green, farm at centre, acreage text shown. Record the evidence in pull request #24, `agent.md`, `CHANGELOG.md` and this README.
+- Watch MCP is the primary channel, with the private token kept private via hive/FAO (`WATCH_SEAT_TOKEN`); GitHub comments are the fallback when the token is not set.
+- One pull request only (PR #24); no parallel PR. Auto-merge only after 4 h idle; bypass only on owner express instruction. Never use Proton or the Tab agent. Re-release +0.0.1 after merge. Suspected means suspected, not alleged. VERIFY, never guess.
 
 ## History before the split
 
