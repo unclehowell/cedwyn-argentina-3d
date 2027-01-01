@@ -32,6 +32,17 @@ Cloudflare Pages builds this repository itself (project `cedwyn-argentina-3d`): 
 branch or pull request at `https://<branch>.cedwyn-argentina-3d.pages.dev/`, with the link commented on the pull request.
 `preview.yml` is the fallback route (wrangler with the secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`, unset; it stops quietly).
 
+## Version, deploy and rollback
+
+Current version: 0.10.1 (see `VERSION` and the page footer). `agent.md` lists the rules for agents who change this repo.
+
+The apex at https://bucklerfamily.estate/argentina-3d/ is served by the Cloudflare Worker `worker/bfe-argentina-3d.js` (source 1.1.0).
+The Worker reads HTML and `VERSION` fresh from `main`. A push to `main` is not live on the apex until the Worker is deployed
+(manual Cloudflare deploy; no workflow deploys it).
+
+Rollback: revert the merge commit on `main`, then redeploy Worker 1.0.1 in Cloudflare. The mirror at
+https://unclehowell.github.io/cedwyn-argentina-3d/ and the Pages site https://cedwyn-argentina-3d.pages.dev/ follow `main`.
+
 ## History before the split
 
 The full history stays on the old branch: https://github.com/unclehowell/cedwyn/commits/section/argentina-3d
