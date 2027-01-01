@@ -1,6 +1,10 @@
-// Argentina 3D v0.10.0 — Wales UX + 2027–2037 Cedwyn Park mock walkthrough.
-// v0.9.0: the reconstruction sits on 220 acres of green pasture fields
-// (radius 532.3 m), green around and under the farm from the first stop;
+// Argentina 3D v0.10.1 — Wales UX + 2027–2037 Cedwyn Park mock walkthrough.
+// v0.10.1 (1 Jan 2027, owner feedback): the 220 acres are a non-circular parcel
+// fill, not a circle. Irregular field parcels are added from the farm outward
+// until ~220 acres (target 220 ± 2.0). A parcel with any mapped building is
+// never green; the fill stays at least 600 m inland from the mapped sea and
+// 300 m inside the terrain edge; the farm sits at the area centroid.
+// v0.9.0: the reconstruction sits on 220 acres of green pasture fields;
 // trees, pond and paths still grow in over the ten years.
 // Same presentation as Wales 3D: map levels on a house skewer (preset: every
 // layer opacity 1, aerial on top, aerial camera; rail tap N peels maps
@@ -18,7 +22,7 @@ import * as THREE from "three";
 
 const $ = id => document.getElementById(id);
 const STOPS = [
-  { year: 2027, stage: 0, green: 0.00, line: "220 acres of green pasture fields are laid out round the Cedwyn Park site near Puerto Madryn." },
+  { year: 2027, stage: 0, green: 0.00, line: "220 acres of green inland pasture parcels are laid out round the Cedwyn Park site near Puerto Madryn." },
   { year: 2028, stage: 1, green: 0.04, line: "Groundworks and services cross the desert; the Great House footprint is set out." },
   { year: 2029, stage: 2, green: 0.08, line: "Foundations rise for Great House, the museum at the heart of the park." },
   { year: 2030, stage: 3, green: 0.14, line: "Lime-washed walls climb, stone bay first, as in the album photographs." },
@@ -28,7 +32,7 @@ const STOPS = [
   { year: 2034, stage: 7, green: 0.58, line: "Museum galleries open inside Great House; the exhibits tell the Cedwyn story." },
   { year: 2035, stage: 8, green: 0.72, line: "Irrigation greens the park core; young trees take hold round the farm." },
   { year: 2036, stage: 8, green: 0.87, line: "Woodland, meadow and pond spread — desert turning to estate parkland." },
-  { year: 2037, stage: 8, green: 1.00, line: "Cedwyn Park complete: Great House museum in 220 acres of green pasture fields." }
+  { year: 2037, stage: 8, green: 1.00, line: "Cedwyn Park complete: Great House museum in 220 acres of green pasture parcels." }
 ];
 
 // Map layers, bottom of the skewer first; aerial is always the top level.
@@ -52,6 +56,7 @@ let world = null, tour = null;
 let stop = -1, playing = false, playTimer = 0, yearTimer = 0;
 let greenNow = 0, greenTarget = 0;
 let park = null, skewer = null, layers = [], selectedLayer = null;
+let parcelInfo = null;
 
 // Two-skewer similarity solve (as Wales map-sandwich.js): house pin lands on
 // the house anchor, second pin fixes scale and rotation.
@@ -210,88 +215,432 @@ function buildRail() {
   };
 }
 
-// ---- greening: desert to estate park over the ten years ----
-// 220 acres of pasture: area = pi r^2, so r = sqrt(220 * 4046.856 / pi) = 532.3 m.
+// ---- v0.10.1 green pasture: non-circular parcel fill, 220 acres ± 2.0 ----
+// Field parcels are irregular quadrilaterals on a jittered lattice aligned with
+// the farmstead (120 m cells, up to 24 m vertex jitter). Parcels are added from
+// the farm outward, balanced in 10 compass sectors, until the summed parcel
+// area reaches 220 acres ± 2.0. Any parcel that intersects a mapped building
+// footprint (8 m clearance) is never green. Every green parcel is at least
+// 600 m inland from the mapped sea cells and 300 m inside the terrain box.
+// The lattice is centred on the farm, and the sector balance puts the area
+// centroid back on the farm (reported offset in metres).
 const PASTURE_ACRES = 220;
-const PASTURE_R = Math.sqrt(PASTURE_ACRES * 4046.8564224 / Math.PI);
-function pastureTexture() {
-  const tex = canvasTexture((g, s) => {
-    g.fillStyle = "#4e7d36"; g.fillRect(0, 0, s, s);
-    // pasture fields: irregular divisions in varied greens, hedgerow lines
-    let seed = 220532; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-    const greens = ["#568a3c", "#4a7a34", "#619647", "#527f39", "#6da050", "#477233", "#5c9042"];
-    const cols = [0, 0.16, 0.34, 0.5, 0.67, 0.84, 1];
-    for (let i = 0; i < cols.length - 1; i++) {
-      let y = 0;
-      while (y < 1) {
-        const h = 0.13 + rnd() * 0.16;
-        g.fillStyle = greens[(rnd() * greens.length) | 0];
-        g.fillRect(cols[i] * s, y * s, (cols[i + 1] - cols[i]) * s, h * s);
-        y += h;
-      }
-    }
-    // grazing speckle and mowing stripes
-    for (let i = 0; i < 9000; i++) {
-      g.fillStyle = `hsla(${88 + rnd() * 26},${34 + rnd() * 24}%,${24 + rnd() * 22}%,${0.25 + rnd() * 0.4})`;
-      g.fillRect(rnd() * s, rnd() * s, 1.6, 2.6);
-    }
-    g.strokeStyle = "rgba(38,66,28,.9)"; g.lineWidth = 5;
-    for (const cx of cols) { g.beginPath(); g.moveTo(cx * s, 0); g.lineTo(cx * s, s); g.stroke(); }
-    let seed2 = 9917; const rnd2 = () => (seed2 = (seed2 * 1664525 + 1013904223) >>> 0) / 4294967296;
-    for (let i = 0; i < cols.length - 1; i++) {
-      let y = 0;
-      while (y < 1) { const h = 0.13 + rnd2() * 0.16; y += h;
-        g.beginPath(); g.moveTo(cols[i] * s, y * s); g.lineTo(cols[i + 1] * s, y * s); g.stroke(); }
-    }
-    // dark hedgerow ring on the 220-acre boundary
-    g.strokeStyle = "#2e5524"; g.lineWidth = 14;
-    g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 8, 0, 7); g.stroke();
-  });
-  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-  return tex;
+const PASTURE_TOL_ACRES = 2.0;
+const SQ_M_PER_ACRE = 4046.8564224;
+const PASTURE_TARGET_M2 = PASTURE_ACRES * SQ_M_PER_ACRE;
+const PARCEL_CU = 120, PARCEL_CV = 120, PARCEL_N = 10, PARCEL_JITTER = 0.20;
+const PARCEL_SECTORS = 10;
+const COAST_SETBACK_M = 600, EDGE_MARGIN_M = 300, BUILDING_CLEARANCE_M = 8;
+const SEARCH_MAX_D = 1500;
+const FARM_CLEAR = [[-12, 27, -5, 14.5], [-47, -5, 12, 34], [8, 13, 13, 62], [-7, 9, 14, 18.5], [40, 67, -40, -28], [-60, 45, -27, -19]];
+let ROT = 0, CR = 1, SR = 0;
+
+function toW(u, v) { return [u * CR + v * SR, -u * SR + v * CR]; }
+function toL(dx, dz) { return [dx * CR - dz * SR, dx * SR + dz * CR]; }
+function polyAreaC(poly) {
+  let a = 0, cx = 0, cy = 0;
+  for (let k = 0; k < poly.length; k++) {
+    const p = poly[k], q = poly[(k + 1) % poly.length];
+    const cr = p[0] * q[1] - q[0] * p[1];
+    a += cr; cx += (p[0] + q[0]) * cr; cy += (p[1] + q[1]) * cr;
+  }
+  a *= 0.5;
+  if (Math.abs(a) < 1e-9) return { area: 0, cx: 0, cy: 0 };
+  return { area: Math.abs(a), cx: cx / (6 * a), cy: cy / (6 * a) };
 }
-function buildPark() {
+function pip(x, y, poly) {
+  let ins = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins;
+  }
+  return ins;
+}
+function segseg(a, b, c, d) {
+  const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return (o(a, b, c) * o(a, b, d) < 0) && (o(c, d, a) * o(c, d, b) < 0);
+}
+function rectCorners(cx, cz, w, l, a) {
+  const c = Math.cos(a), s = Math.sin(a);
+  return [[-w / 2, -l / 2], [w / 2, -l / 2], [w / 2, l / 2], [-w / 2, l / 2]].map(([u, v]) => [cx + u * c + v * s, cz - u * s + v * c]);
+}
+function polyRectHit(poly, rect) {
+  for (const p of rect) if (pip(p[0], p[1], poly)) return true;
+  for (const p of poly) if (pip(p[0], p[1], rect)) return true;
+  for (let i = 0; i < poly.length; i++) for (let j = 0; j < 4; j++)
+    if (segseg(poly[i], poly[(i + 1) % poly.length], rect[j], rect[(j + 1) % 4])) return true;
+  return false;
+}
+function quadConvex(poly) {
+  let sign = 0;
+  for (let k = 0; k < poly.length; k++) {
+    const a = poly[k], b = poly[(k + 1) % poly.length], c = poly[(k + 2) % poly.length];
+    const cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+    if (Math.abs(cr) < 1e-6) return false;
+    const s = Math.sign(cr);
+    if (sign && s !== sign) return false;
+    sign = s;
+  }
+  return true;
+}
+function polySeaDist(poly, sea) {
+  if (!sea || !sea.length) return Infinity;
+  const pts = [];
+  for (let k = 0; k < poly.length; k++) {
+    const p = poly[k], q = poly[(k + 1) % poly.length];
+    pts.push(p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]);
+  }
+  let best = Infinity;
+  for (const s of sea) for (const p of pts) {
+    const dx = s[0] - p[0], dz = s[1] - p[1], d = dx * dx + dz * dz;
+    if (d < best) best = d;
+  }
+  return Math.sqrt(best);
+}
+function parcelJitter(i, j) {
+  // central cell vertices stay unjittered so the farm is dead centre of its parcel
+  if ((i === -1 || i === 0) && (j === -1 || j === 0)) return [0, 0];
+  let s = (Math.imul(i + 97, 73856093) ^ Math.imul(j + 193, 19349663) ^ 0x9e3779b9) >>> 0;
+  s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+  const a = ((s & 0xffff) / 65535 - 0.5) * 2 * PARCEL_JITTER;
+  s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+  const b = ((s & 0xffff) / 65535 - 0.5) * 2 * PARCEL_JITTER;
+  return [a, b];
+}
+function selectParcels(land) {
+  const N = PARCEL_N, cu = PARCEL_CU, cv = PARCEL_CV;
+  const V = new Map();
+  for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+    const [ju, jv] = parcelJitter(i, j);
+    V.set(i + "," + j, [(i + 0.5 + ju) * cu, (j + 0.5 + jv) * cv]);
+  }
+  // mapped buildings near the site, in the farm-aligned local frame
+  const buildings = ((land && land.nearBuildings) || []).map(([dx, dz, w, l, a]) => {
+    const [bu, bv] = toL(dx, dz);
+    return { u: bu, v: bv, w: w + 2 * BUILDING_CLEARANCE_M, l: l + 2 * BUILDING_CLEARANCE_M, a: a - ROT };
+  });
+  const seaWorld = (land && land.seaCells) || [];
+  const sea = seaWorld.map(([dx, dz]) => toL(dx, dz));
+  const bounds = land && land.bounds || null;
+  const cells = [];
+  for (let i = -N; i < N; i++) for (let j = -N; j < N; j++) {
+    const poly = [V.get(i + "," + j), V.get((i + 1) + "," + j), V.get((i + 1) + "," + (j + 1)), V.get(i + "," + (j + 1))];
+    if (!quadConvex(poly)) continue;
+    const pc = polyAreaC(poly);
+    if (pc.area < 100) continue;
+    const d = Math.hypot(pc.cx, pc.cy);
+    if (d > SEARCH_MAX_D) continue;
+    const cell = { i, j, poly, area: pc.area, cx: pc.cx, cy: pc.cy, d, excluded: null, buildings: 0, seaDist: null };
+    // terrain box edge (with margin), tested in world coordinates
+    if (bounds) {
+      let outside = false;
+      for (const p of poly) {
+        const [dx, dz] = toW(p[0], p[1]);
+        const x = world.siteX + dx, z = world.siteZ + dz;
+        if (x < bounds.x0 + EDGE_MARGIN_M || x > bounds.x1 - EDGE_MARGIN_M ||
+            z < bounds.z0 + EDGE_MARGIN_M || z > bounds.z1 - EDGE_MARGIN_M) { outside = true; break; }
+      }
+      if (outside) { cell.excluded = "edge"; cells.push(cell); continue; }
+    }
+    // never green a parcel that meets a mapped building footprint
+    let hits = 0;
+    for (const b of buildings) {
+      if (Math.abs(b.u - pc.cx) > 300 || Math.abs(b.v - pc.cy) > 300) continue;
+      if (polyRectHit(poly, rectCorners(b.u, b.v, b.w, b.l, b.a))) hits++;
+    }
+    cell.buildings = hits;
+    if (hits) { cell.excluded = "buildings"; cells.push(cell); continue; }
+    // coastal setback: inland from the mapped sea only
+    const sd = polySeaDist(poly, sea);
+    cell.seaDist = sd;
+    if (sd < COAST_SETBACK_M) { cell.excluded = "coast"; cells.push(cell); continue; }
+    cells.push(cell);
+  }
+  const cand = cells.filter(c => !c.excluded);
+  const ns = PARCEL_SECTORS;
+  const sectors = Array.from({ length: ns }, () => []);
+  for (const c of cand) {
+    let ang = Math.atan2(c.cy, c.cx); if (ang < 0) ang += Math.PI * 2;
+    c.sector = Math.floor(ang / (Math.PI * 2) * ns) % ns;
+    sectors[c.sector].push(c);
+  }
+  for (const s of sectors) s.sort((a, b) => a.d - b.d);
+  const selected = [], chosen = new Set();
+  const add = c => { selected.push(c); chosen.add(c); };
+  const central = cand.find(c => pip(0, 0, c.poly)) || cand.slice().sort((a, b) => a.d - b.d)[0];
+  if (!central) return null;
+  add(central);
+  const areas = new Array(ns).fill(0);
+  areas[central.sector] += central.area;
+  const quota = PASTURE_TARGET_M2 / ns;
+  for (let s = 0; s < ns; s++) {
+    for (const c of sectors[s]) {
+      if (chosen.has(c)) continue;
+      if (areas[s] >= quota) break;
+      add(c); areas[s] += c.area;
+    }
+  }
+  // refine total: add or drop the near-boundary parcel that best approaches 220 acres
+  for (let guard = 0; guard < 80; guard++) {
+    const tot = selected.reduce((a, c) => a + c.area, 0);
+    const err = tot - PASTURE_TARGET_M2;
+    if (Math.abs(err) < 0.01) break;
+    if (err < 0) {
+      const lastd = Math.max(...selected.map(c => c.d));
+      let best = null;
+      for (const c of cand) {
+        if (chosen.has(c) || c.d > lastd + 150) continue;
+        const e = Math.abs(tot + c.area - PASTURE_TARGET_M2);
+        if (!best || e < best.e) best = { e, c };
+      }
+      if (best && best.e < Math.abs(err) - 0.01) add(best.c); else break;
+    } else {
+      let best = null;
+      for (const c of selected) {
+        if (c === central) continue;
+        const e = Math.abs(tot - c.area - PASTURE_TARGET_M2);
+        if (!best || e < best.e) best = { e, c };
+      }
+      if (best && best.e < Math.abs(err) - 0.01) {
+        chosen.delete(best.c); selected.splice(selected.indexOf(best.c), 1);
+      } else break;
+    }
+  }
+  let total = 0, gx = 0, gy = 0;
+  for (const c of selected) { total += c.area; gx += c.cx * c.area; gy += c.cy * c.area; }
+  gx /= total; gy /= total;
+  const [gdx, gdz] = toW(gx, gy);
+  let maxR = 0;
+  for (const c of selected) for (const p of c.poly) maxR = Math.max(maxR, Math.hypot(p[0], p[1]));
+  let minCoast = Infinity;
+  for (const c of selected) if (c.seaDist != null) minCoast = Math.min(minCoast, c.seaDist);
+  return {
+    selected, central, total, centroidLocal: [gx, gy],
+    info: {
+      acres: total / SQ_M_PER_ACRE,
+      targetAcres: PASTURE_ACRES,
+      toleranceAcres: PASTURE_TOL_ACRES,
+      areaM2: Math.round(total),
+      parcels: selected.length,
+      centralParcelAcres: central.area / SQ_M_PER_ACRE,
+      centralParcelCentreOffsetM: Math.hypot(central.cx, central.cy),
+      centroidOffsetM: Math.hypot(gdx, gdz),
+      centroidOffsetWorld: [+gdx.toFixed(1), +gdz.toFixed(1)],
+      radiusM: maxR,
+      coastSetbackM: COAST_SETBACK_M,
+      minCoastDistanceM: isFinite(minCoast) ? Math.round(minCoast) : null,
+      edgeMarginM: EDGE_MARGIN_M,
+      buildingClearanceM: BUILDING_CLEARANCE_M,
+      excludedBuildingParcels: cells.filter(c => c.excluded === "buildings").length,
+      excludedCoastParcels: cells.filter(c => c.excluded === "coast").length,
+      excludedEdgeParcels: cells.filter(c => c.excluded === "edge").length,
+      sectors: PARCEL_SECTORS,
+      method: "summed signed areas of selected parcels; 1 acre = 4046.8564224 m²"
+    }
+  };
+}
+
+function grassDetailTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#e6e6dc"; g.fillRect(0, 0, 256, 256);
+  let seed = 99173; const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (let i = 0; i < 9000; i++) {
+    const x = rnd() * 256, y = rnd() * 256, w = 1 + rnd() * 2.2, h = 2 + rnd() * 5;
+    const dark = rnd() < 0.55;
+    g.fillStyle = dark ? `rgba(60,74,40,${0.05 + rnd() * 0.10})` : `rgba(255,255,240,${0.05 + rnd() * 0.11})`;
+    g.fillRect(x, y, w, h);
+  }
+  for (let i = 0; i < 90; i++) {
+    const x = rnd() * 256, y = rnd() * 256;
+    g.strokeStyle = `rgba(255,255,235,${0.05 + rnd() * 0.06})`; g.lineWidth = 5 + rnd() * 10;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + 30, y); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+
+function groundY(u, v) {
+  const [dx, dz] = toW(u, v);
+  const r = Math.hypot(u, v);
+  const ground = world.hAt ? world.hAt(world.siteX + dx, world.siteZ + dz) - world.siteY + 0.38 : 0.02;
+  const t = Math.max(0, Math.min(1, (r - 55) / 40));
+  const k = t * t * (3 - 2 * t);
+  return 0.12 + (ground - 0.12) * k;
+}
+
+function buildPark(land) {
   park = new THREE.Group(); park.name = "cedwyn-park-pasture";
   park.position.set(world.siteX, world.siteY, world.siteZ);
-  // Green pasture around and under the farm, opaque and full-size from the
-  // first stop. Draped over the real terrain; flattened under the farmstead
-  // so the gravel courtyard and buildings sit on top of it.
-  const discMat = new THREE.MeshStandardMaterial({ map: pastureTexture(), roughness: 1,
-    polygonOffset: true, polygonOffsetFactor: -1 });
-  const discGeo = new THREE.RingGeometry(0.01, PASTURE_R, 160, 28); discGeo.rotateX(-Math.PI / 2);
-  { const pos = discGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i), r = Math.hypot(x, z);
-      const ground = world.hAt ? world.hAt(world.siteX + x, world.siteZ + z) - world.siteY + 0.22 : 0.02;
-      const t = Math.max(0, Math.min(1, (r - 55) / 40));
-      pos.setY(i, 0.015 + (ground - 0.015) * (t * t * (3 - 2 * t)));
+  ROT = world.rotation || 0; CR = Math.cos(ROT); SR = Math.sin(ROT);
+  const pick = selectParcels(land);
+  if (!pick) { console.warn("parcel fill could not be built (no candidate parcels)"); world.scene.add(park); return; }
+  parcelInfo = pick.info;
+  const parcels = pick.selected, central = pick.central;
+
+  // ---- green parcel surfaces: irregular quads draped over the real terrain
+  const S = 6;
+  const P = [], C = [], U = [], I = [];
+  const grassTex = grassDetailTexture();
+  const c0 = new THREE.Color();
+  let pseed = 20270101;
+  const prnd = () => (pseed = (Math.imul(pseed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (const c of parcels) {
+    const hue = 0.255 + prnd() * 0.055, sat = 0.34 + prnd() * 0.18, light = 0.21 + prnd() * 0.12;
+    const base = P.length / 3;
+    const v0 = c.poly[0], v1 = c.poly[1], v2 = c.poly[2], v3 = c.poly[3];
+    for (let a = 0; a <= S; a++) for (let b = 0; b <= S; b++) {
+      const s = a / S, t = b / S;
+      const u = (1 - s) * (1 - t) * v0[0] + s * (1 - t) * v1[0] + s * t * v2[0] + (1 - s) * t * v3[0];
+      const v = (1 - s) * (1 - t) * v0[1] + s * (1 - t) * v1[1] + s * t * v2[1] + (1 - s) * t * v3[1];
+      const [dx, dz] = toW(u, v);
+      P.push(dx, groundY(u, v), dz);
+      const n = (prnd() - 0.5) * 0.06;
+      c0.setHSL(hue + (prnd() - 0.5) * 0.012, sat, Math.max(0.13, Math.min(0.36, light + n)));
+      C.push(c0.r, c0.g, c0.b);
+      U.push(u / 22, v / 22);
     }
-    discGeo.computeVertexNormals(); }
-  const disc = new THREE.Mesh(discGeo, discMat); disc.renderOrder = 2;
-  disc.receiveShadow = true; park.add(disc);
-  const coreMat = discMat, core = disc;
+    for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) {
+      const i00 = base + a * (S + 1) + b, i10 = base + (a + 1) * (S + 1) + b;
+      const i01 = base + a * (S + 1) + b + 1, i11 = base + (a + 1) * (S + 1) + b + 1;
+      I.push(i00, i01, i10, i10, i01, i11);
+    }
+  }
+  const greenGeo = new THREE.BufferGeometry();
+  greenGeo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+  greenGeo.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
+  greenGeo.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2));
+  greenGeo.setIndex(I); greenGeo.computeVertexNormals();
+  const discMat = new THREE.MeshStandardMaterial({ map: grassTex, vertexColors: true, roughness: 1,
+    side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 });
+  const disc = new THREE.Mesh(greenGeo, discMat); disc.renderOrder = 2; disc.receiveShadow = true;
+  disc.name = "green-parcels";
+  park.add(disc);
+
+  // ---- hedgerow borders along every green parcel edge
+  const HP = [], HC = [], HI = [];
+  const hedgeW = 2.2;
+  for (const c of parcels) {
+    for (let e = 0; e < c.poly.length; e++) {
+      const a = c.poly[e], b = c.poly[(e + 1) % c.poly.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const steps = Math.max(1, Math.ceil(len / 9));
+      const nx = -(b[1] - a[1]) / len * hedgeW / 2, ny = (b[0] - a[0]) / len * hedgeW / 2;
+      const shade = 0.13 + prnd() * 0.05;
+      c0.setHSL(0.28 + prnd() * 0.04, 0.42, shade);
+      for (let k = 0; k < steps; k++) {
+        const t0 = k / steps, t1 = (k + 1) / steps;
+        const p0 = [a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0];
+        const p1 = [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1];
+        const base = HP.length / 3;
+        for (const [p, side] of [[p0, -1], [p0, 1], [p1, -1], [p1, 1]]) {
+          const u = p[0] + nx * side, v = p[1] + ny * side;
+          const [dx, dz] = toW(u, v);
+          HP.push(dx, groundY(u, v) + 0.06, dz);
+          HC.push(c0.r, c0.g, c0.b);
+        }
+        HI.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
+      }
+    }
+  }
+  const hedgeGeo = new THREE.BufferGeometry();
+  hedgeGeo.setAttribute("position", new THREE.Float32BufferAttribute(HP, 3));
+  hedgeGeo.setAttribute("color", new THREE.Float32BufferAttribute(HC, 3));
+  hedgeGeo.setIndex(HI); hedgeGeo.computeVertexNormals();
+  const hedge = new THREE.Mesh(hedgeGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1,
+    side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
+  hedge.renderOrder = 3; hedge.receiveShadow = true; hedge.name = "green-hedgerows";
+  park.add(hedge);
+
+  // ---- helpers to sample points on green (uninhabited) parcels only
+  const cum = []; let acc = 0;
+  for (const c of parcels) { acc += c.area; cum.push(acc); }
+  function pickParcel(rnd) {
+    const r = rnd() * acc; let lo = 0, hi = cum.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < r) lo = m + 1; else hi = m; }
+    return parcels[lo];
+  }
+  function inFarmClear(u, v, margin) {
+    for (const [a1, a2, b1, b2] of FARM_CLEAR)
+      if (u > a1 - margin && u < a2 + margin && v > b1 - margin && v < b2 + margin) return true;
+    return false;
+  }
+  function sampleGreen(rnd, minR, maxR, avoidMargin, avoidR) {
+    for (let tries = 0; tries < 400; tries++) {
+      const c = pickParcel(rnd);
+      let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+      for (const p of c.poly) { minU = Math.min(minU, p[0]); maxU = Math.max(maxU, p[0]); minV = Math.min(minV, p[1]); maxV = Math.max(maxV, p[1]); }
+      let u = 0, v = 0, ok = false;
+      for (let k = 0; k < 20 && !ok; k++) {
+        u = minU + rnd() * (maxU - minU); v = minV + rnd() * (maxV - minV);
+        ok = pip(u, v, c.poly);
+      }
+      if (!ok) continue;
+      const d = Math.hypot(u, v);
+      if (d < minR || d > maxR) continue;
+      if (avoidR && d < avoidR) continue;
+      if (avoidMargin >= 0 && inFarmClear(u, v, avoidMargin)) continue;
+      const [dx, dz] = toW(u, v);
+      const y = world.hAt ? world.hAt(world.siteX + dx, world.siteZ + dz) - world.siteY : 0;
+      return { u, v, dx, dz, d, y };
+    }
+    return null;
+  }
+
+  // ---- pond on a green parcel away from the farmstead
   const pondMat = new THREE.MeshStandardMaterial({ color: 0x2e6b8a, roughness: 0.25,
-    transparent: true, opacity: 0 });
-  const pondGeo = new THREE.CircleGeometry(58, 40); pondGeo.rotateX(-Math.PI / 2);
-  const pond = new THREE.Mesh(pondGeo, pondMat); pond.position.set(190, 0.65, 150); pond.scale.set(1, 1, 0.62);
-  park.add(pond);
-  const pathMat = new THREE.MeshStandardMaterial({ color: 0xd8c9a3, roughness: 1, transparent: true, opacity: 0 });
-  [[0, 150, 5, 300, 0], [120, -60, 5, 260, 0.7], [-130, -40, 5, 240, -0.8]].forEach(([x, z, w, len, ry]) => {
+    transparent: true, opacity: 0, polygonOffset: true, polygonOffsetFactor: -3 });
+  const pondGeo = new THREE.CircleGeometry(1, 32); pondGeo.rotateX(-Math.PI / 2);
+  const pond = new THREE.Mesh(pondGeo, pondMat); pond.renderOrder = 4;
+  let pondSet = false;
+  for (const c of parcels) {
+    if (c === central) continue;
+    const d = Math.hypot(c.cx, c.cy);
+    if (d < 110 || d > 300 || c.area < 2.6 * SQ_M_PER_ACRE) continue;
+    let edge = Infinity;
+    for (let e = 0; e < c.poly.length; e++) {
+      const a = c.poly[e], b = c.poly[(e + 1) % c.poly.length];
+      const vx = b[0] - a[0], vz = b[1] - a[1], L2 = vx * vx + vz * vz || 1;
+      const t = Math.max(0, Math.min(1, ((c.cx - a[0]) * vx + (c.cy - a[1]) * vz) / L2));
+      edge = Math.min(edge, Math.hypot(c.cx - (a[0] + t * vx), c.cy - (a[1] + t * vz)));
+    }
+    const r = Math.min(22, edge * 0.42);
+    if (r < 7) continue;
+    const [dx, dz] = toW(c.cx, c.cy);
+    let top = groundY(c.cx, c.cy);
+    for (let k = 0; k < 8; k++) {
+      const a = k / 8 * Math.PI * 2;
+      top = Math.max(top, groundY(c.cx + Math.cos(a) * r, c.cy + Math.sin(a) * r * 0.62));
+    }
+    pond.position.set(dx, top + 0.05, dz); pond.scale.set(r, 1, r * 0.62);
+    pondSet = true; break;
+  }
+  if (pondSet) park.add(pond);
+
+  // ---- short farm paths inside the green central parcel (flattened ground)
+  const pathMat = new THREE.MeshStandardMaterial({ color: 0xd8c9a3, roughness: 1, transparent: true, opacity: 0,
+    polygonOffset: true, polygonOffsetFactor: -3 });
+  const paths = [[0, 33, 4, 34, 0], [27, 0, 3.5, 38, 0], [-27, 0, 3.5, 38, 0]];
+  for (const [u, v, w, len, ry] of paths) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, len), pathMat);
-    p.geometry.rotateX(-Math.PI / 2); p.position.set(x, 0.6, z); p.rotation.y = ry; p.renderOrder = 4;
+    p.geometry.rotateX(-Math.PI / 2);
+    const [dx, dz] = toW(u, v);
+    p.position.set(dx, 0.05, dz); p.rotation.y = ROT + ry; p.renderOrder = 4;
     park.add(p);
-  });
-  // trees: deterministic scatter, each with a greening threshold so woodland
-  // spreads outward as the years pass
+  }
+
+  // ---- trees on green parcels only; each has a greening threshold so
+  // woodland spreads outward as the years pass
   let seed = 20271227;
-  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const N = 420, trees = [];
   for (let i = 0; i < N; i++) {
-    const r = 55 + Math.pow(rnd(), 0.7) * (PASTURE_R - 70), a = rnd() * Math.PI * 2;
-    const tx = Math.cos(a) * r, tz = Math.sin(a) * r;
-    trees.push({ x: tx, z: tz, s: 0.7 + rnd() * 0.9,
-      y: world.hAt ? world.hAt(world.siteX + tx, world.siteZ + tz) - world.siteY : 0,
-      th: 0.18 + (r / PASTURE_R) * 0.72 + rnd() * 0.08, hue: rnd() });
+    const p = sampleGreen(rnd, 68, parcelInfo.radiusM - 20, 5, 68);
+    const d = p ? p.d : 0;
+    trees.push({ x: p ? p.dx : 0, z: p ? p.dz : 0, s: 0.7 + rnd() * 0.9,
+      y: p ? p.y + 0.05 : 0,
+      th: 0.18 + Math.min(1, d / parcelInfo.radiusM) * 0.72 + rnd() * 0.08, hue: rnd(), ok: !!p });
   }
   const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.3, 2.6, 6),
     new THREE.MeshStandardMaterial({ color: 0x5a4c3e, roughness: 1 }), N);
@@ -301,20 +650,35 @@ function buildPark() {
   trees.forEach((t, i) => canopy.setColorAt(i, c.setHSL(0.29 + t.hue * 0.05, 0.42, 0.26 + t.hue * 0.1)));
   trunk.castShadow = canopy.castShadow = true;
   park.add(trunk, canopy);
-  park.userData = { disc, discMat, core, coreMat, pondMat, pathMat, trunk, canopy, trees };
+
+  park.userData = { disc, discMat, pondMat, pathMat, trunk, canopy, trees, parcels, parcelInfo };
   world.scene.add(park);
   applyGreen(0);
+  setAcreageText(parcelInfo);
 }
+
+function setAcreageText(info) {
+  const chip = $("arg-acreage");
+  if (chip) {
+    chip.hidden = false;
+    chip.textContent = `Green parcels: ${info.acres.toFixed(2)} acres (target 220 ± ${info.toleranceAcres.toFixed(1)}) · ${info.parcels} parcels · farm ${info.centroidOffsetM.toFixed(1)} m from centroid`;
+    chip.title = `Acreage calculation: sum of the signed areas of ${info.parcels} selected parcels = ${info.areaM2.toLocaleString("en-GB")} m² = ${info.acres.toFixed(2)} acres (1 acre = 4046.8564224 m²). Target 220 acres, tolerance ±${info.toleranceAcres.toFixed(1)}. Excluded ${info.excludedBuildingParcels} parcels that touch mapped buildings and ${info.excludedCoastParcels} parcels inside the ${info.coastSetbackM} m coastal setback. The farm sits at the area centroid; offset ${info.centroidOffsetM.toFixed(1)} m.`;
+  }
+  const src = $("arg-src-pasture");
+  if (src) src.textContent = `computed ${info.acres.toFixed(2)} acres in ${info.parcels} non-circular parcels (target 220 ± ${info.toleranceAcres.toFixed(1)}; ${info.areaM2.toLocaleString("en-GB")} m² summed from the parcel areas). ${info.excludedBuildingParcels} parcels that touch mapped buildings and ${info.excludedCoastParcels} parcels inside the ${info.coastSetbackM} m coastal setback are left ungreen. Farm at centroid, offset ${info.centroidOffsetM.toFixed(1)} m.`;
+  const inline = $("arg-acreage-inline");
+  if (inline) inline.textContent = `${info.acres.toFixed(2)} acres in ${info.parcels} parcels (target 220 ± ${info.toleranceAcres.toFixed(1)}), farm ${info.centroidOffsetM.toFixed(1)} m from the centroid`;
+}
+
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
 function applyGreen(g) {
-  if (!park) return;
+  if (!park || !park.userData) return;
   const u = park.userData;
-  // pasture is green and full-size at every stop; only planting grows in
-  u.disc.scale.set(1, 1, 1);
+  // pasture parcels are green and full-size at every stop; only planting grows in
   u.pondMat.opacity = Math.max(0, Math.min(0.92, (g - 0.55) * 2.4));
   u.pathMat.opacity = Math.max(0.35, Math.min(0.9, (g - 0.25) * 1.8));
   u.trees.forEach((t, i) => {
-    const k = Math.max(0, Math.min(1, (g - t.th) / 0.16)) * t.s;
+    const k = !t.ok ? 0 : Math.max(0, Math.min(1, (g - t.th) / 0.16)) * t.s;
     _q.identity();
     _p.set(t.x, (t.y || 0) + 1.3 * k, t.z); _s.set(k, k, k); _m.compose(_p, _q, _s); u.trunk.setMatrixAt(i, _m);
     _p.set(t.x, (t.y || 0) + (2.6 + 2.2) * k, t.z); _s.set(k, k * 1.15, k); _m.compose(_p, _q, _s); u.canopy.setMatrixAt(i, _m);
@@ -323,15 +687,46 @@ function applyGreen(g) {
   u.canopy.instanceMatrix.needsUpdate = true;
 }
 
-// Grazing livestock on the pasture fields: horses for the stable blocks and
-// a sheep flock, instanced parts, grounded on the real terrain.
+// Grazing livestock on the green uninhabited parcels only: horses for the
+// stable blocks and a sheep flock, instanced parts, grounded on the terrain.
 function buildLivestock() {
   const group = new THREE.Group(); group.name = "pasture-livestock";
-  let seed = 532220; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-  const groundY = (x, z) => world.hAt ? world.hAt(world.siteX + x, world.siteZ + z) - world.siteY + 0.22 : 0.02;
+  let seed = 532220;
+  const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const parcels = park.userData.parcels;
+  const cum = []; let acc = 0;
+  for (const c of parcels) { acc += c.area; cum.push(acc); }
+  const pickParcel = () => {
+    const r = rnd() * acc; let lo = 0, hi = cum.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < r) lo = m + 1; else hi = m; }
+    return parcels[lo];
+  };
+  const inClear = (u, v) => {
+    for (const [a1, a2, b1, b2] of FARM_CLEAR)
+      if (u > a1 - 4 && u < a2 + 4 && v > b1 - 4 && v < b2 + 4) return true;
+    return false;
+  };
+  const groundY = (u, v) => {
+    const [dx, dz] = toW(u, v);
+    return world.hAt ? world.hAt(world.siteX + dx, world.siteZ + dz) - world.siteY + 0.22 : 0.02;
+  };
   const place = (minR, maxR) => {
-    const r = minR + Math.pow(rnd(), 0.8) * (maxR - minR), a = rnd() * Math.PI * 2;
-    return { x: Math.cos(a) * r, z: Math.sin(a) * r, ry: rnd() * Math.PI * 2, s: 0.85 + rnd() * 0.3 };
+    for (let tries = 0; tries < 300; tries++) {
+      const c = pickParcel();
+      let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+      for (const p of c.poly) { minU = Math.min(minU, p[0]); maxU = Math.max(maxU, p[0]); minV = Math.min(minV, p[1]); maxV = Math.max(maxV, p[1]); }
+      let u = 0, v = 0, ok = false;
+      for (let k = 0; k < 20 && !ok; k++) {
+        u = minU + rnd() * (maxU - minU); v = minV + rnd() * (maxV - minV);
+        ok = pip(u, v, c.poly);
+      }
+      if (!ok) continue;
+      const d = Math.hypot(u, v);
+      if (d < minR || d > maxR || inClear(u, v)) continue;
+      const [dx, dz] = toW(u, v);
+      return { x: dx, z: dz, ry: rnd() * Math.PI * 2, s: 0.85 + rnd() * 0.3, y: groundY(u, v) };
+    }
+    return null;
   };
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(),
     v = new THREE.Vector3(), sc = new THREE.Vector3();
@@ -342,8 +737,10 @@ function buildLivestock() {
     e.set(0, animal.ry, rz); q.setFromEuler(e); sc.setScalar(animal.s);
     m4.compose(v, q, sc); mesh.setMatrixAt(i, m4);
   };
+  const R = parcelInfo ? parcelInfo.radiusM : 800;
   // horses
-  const NH = 16, horses = Array.from({ length: NH }, () => { const h = place(85, PASTURE_R - 45); h.y = groundY(h.x, h.z); return h; });
+  const NH = 16;
+  const horses = Array.from({ length: NH }, () => place(95, R - 45)).map(h => h || { x: 0, z: 0, ry: 0, s: 1, y: 0, ok: false });
   const coat = new THREE.MeshStandardMaterial({ roughness: 0.9 });
   const body = new THREE.InstancedMesh(new THREE.BoxGeometry(2.2, 0.95, 0.72), coat, NH);
   const neck = new THREE.InstancedMesh(new THREE.BoxGeometry(0.85, 0.42, 0.34), coat, NH);
@@ -353,18 +750,21 @@ function buildLivestock() {
     new THREE.MeshStandardMaterial({ color: 0x2b2119, roughness: 1 }), NH);
   const col = new THREE.Color(), coats = [0x6b4429, 0x4a3120, 0x8a5a34, 0x33302e, 0xb9b2a4];
   horses.forEach((h, i) => {
+    const scale = h.ok ? h.s : 0;
+    const anim = { ...h, s: scale };
     const c = coats[(rnd() * coats.length) | 0];
     [body, neck, head, legs].forEach(m => m.setColorAt(i, col.setHex(c)));
-    setPart(body, i, h, 0, 1.55, 0);
-    setPart(neck, i, h, 1.25, 1.95, 0, -0.7);
-    setPart(head, i, h, 1.72, 1.62, 0, 0.35); // head down, grazing
-    setPart(tail, i, h, -1.18, 1.45, 0, 0.25);
+    setPart(body, i, anim, 0, 1.55, 0);
+    setPart(neck, i, anim, 1.25, 1.95, 0, -0.7);
+    setPart(head, i, anim, 1.72, 1.62, 0, 0.35); // head down, grazing
+    setPart(tail, i, anim, -1.18, 1.45, 0, 0.25);
     [[0.85, 0.24], [0.85, -0.24], [-0.85, 0.24], [-0.85, -0.24]].forEach(([dx, dz], j) =>
-      setPart(legs, i * 4 + j, h, dx, 0.62, dz));
+      setPart(legs, i * 4 + j, anim, dx, 0.62, dz));
     for (let j = 0; j < 4; j++) legs.setColorAt(i * 4 + j, col.setHex(c));
   });
   // sheep
-  const NS = 48, sheep = Array.from({ length: NS }, () => { const s2 = place(70, PASTURE_R - 35); s2.y = groundY(s2.x, s2.z); s2.s *= 0.9; return s2; });
+  const NS = 48;
+  const sheep = Array.from({ length: NS }, () => place(80, R - 35)).map(s2 => s2 || { x: 0, z: 0, ry: 0, s: 1, y: 0, ok: false });
   const woolGeo = new THREE.SphereGeometry(0.55, 10, 8); woolGeo.scale(1.25, 0.9, 0.85);
   const wool = new THREE.InstancedMesh(woolGeo,
     new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 1, flatShading: true }), NS);
@@ -373,10 +773,11 @@ function buildLivestock() {
   const sLegs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035, 0.03, 0.55, 5),
     new THREE.MeshStandardMaterial({ color: 0x3a352e, roughness: 1 }), NS * 4);
   sheep.forEach((s2, i) => {
-    setPart(wool, i, s2, 0, 0.78, 0);
-    setPart(sHead, i, s2, 0.78, 0.52, 0, 0.3);
+    const anim = { ...s2, s: s2.ok ? s2.s * 0.9 : 0 };
+    setPart(wool, i, anim, 0, 0.78, 0);
+    setPart(sHead, i, anim, 0.78, 0.52, 0, 0.3);
     [[0.38, 0.18], [0.38, -0.18], [-0.38, 0.18], [-0.38, -0.18]].forEach(([dx, dz], j) =>
-      setPart(sLegs, i * 4 + j, s2, dx, 0.27, dz));
+      setPart(sLegs, i * 4 + j, anim, dx, 0.27, dz));
   });
   [body, neck, head, legs, tail, wool, sHead, sLegs].forEach(m => {
     m.castShadow = true; m.receiveShadow = true; group.add(m);
@@ -483,7 +884,18 @@ async function boot() {
   world = window.__arg3d; tour = window.__argTour;
   const fly = $("tour-flywheel");
   if (fly) { fly.hidden = true; const t = $("tour-fly-toggle"); if (t) t.setAttribute("aria-pressed", "false"); }
-  buildPark();
+  buildPark(window.__a3dland || null);
+  if (parcelInfo && world.views) {
+    // frame the whole non-circular parcel composition in the 220 acres view
+    const r = parcelInfo.radiusM;
+    const frame = () => {
+      const asp = (world.camera && world.camera.aspect) || 1.6;
+      const fit = asp < 1 ? Math.pow(1 / asp, 0.9) : 1;
+      return [[0, Math.round(r * 1.60 * fit), Math.round(r * 2.40 * fit)], [0, 0, 0]];
+    };
+    try { Object.defineProperty(world.views, "pasture", { get: frame, enumerable: true, configurable: true }); }
+    catch (e) { world.views.pasture = frame(); }
+  }
   park.add(buildLivestock());
   buildSkewer();
   buildRail();
@@ -493,7 +905,13 @@ async function boot() {
   window.__argSkewer = { layers, MAP_LAYERS, solveAlignment, applyPreset, peelFromLayer,
     addLayerNote: "Supply {src, house:[u,v], pin:{at:[u,v], world:[x,z]}} in MAP_LAYERS; two-skewer solve registers it on the house anchor." };
   window.__argWalk = { STOPS, showStop, startPlay, stopPlay, get stop() { return stop; } };
-  window.__argPasture = { acres: PASTURE_ACRES, radiusM: PASTURE_R, areaAcres: Math.PI * PASTURE_R * PASTURE_R / 4046.8564224, livestock: park.children.find(o => o.name === "pasture-livestock")?.userData || null };
+  window.__argPasture = parcelInfo ? {
+    mode: "parcels", targetAcres: PASTURE_ACRES, toleranceAcres: PASTURE_TOL_ACRES,
+    acres: parcelInfo.acres, areaAcres: parcelInfo.acres, parcels: parcelInfo.parcels,
+    info: parcelInfo, livestock: park.children.find(o => o.name === "pasture-livestock")?.userData || null,
+    parcelsData: park.userData.parcels.map(c => ({ i: c.i, j: c.j, areaAcres: c.area / SQ_M_PER_ACRE,
+      centre: [c.cx, c.cy], poly: c.poly, buildings: c.buildings }))
+  } : { mode: "parcels", acres: 0 };
   // Wales begins on load: preset sandwich first, then the walkthrough plays.
   setTimeout(() => { if (!playing && stop < 0) startPlay(); }, 3000);
 }

@@ -341,10 +341,20 @@ try {
 // data/landscape.json describes every file. Near box 20 km (31 m terrain cells, 9.8 m cover), far ring 160 km (800 m cells).
 // If the files cannot be read, the world falls back to the flat steppe of v0.4.0.
 const LS = { h: null, n: 640, x0: -13500, x1: 6500, n0: -6500, n1: 13500, cell: 31.25, h0: 95.13 };
-function hAt(x, z) { const H = LS.h; if (!H) return 0; const n = LS.n;
+// v0.10.1: a flat pad under the farmstead (70 m radius, blending to the real
+// terrain by 150 m) so the green parcels and the farm model sit cleanly on the
+// slope instead of the hillside poking through the courtyard.
+let siteH = null;
+function hAtRaw(x, z) { const H = LS.h; if (!H) return 0; const n = LS.n;
   const fx = Math.min(n - 1.001, Math.max(0, (x - LS.x0) / LS.cell - 0.5)), fz = Math.min(n - 1.001, Math.max(0, (LS.n1 + z) / LS.cell - 0.5));
   const i = fx | 0, j = fz | 0, a = fx - i, b = fz - j;
   return (H[j * n + i] * (1 - a) + H[j * n + i + 1] * a) * (1 - b) + (H[(j + 1) * n + i] * (1 - a) + H[(j + 1) * n + i + 1] * a) * b; }
+function hAt(x, z) { const h = hAtRaw(x, z);
+  if (siteH === null) return h;
+  const r = Math.hypot(x - SITE.x, z - SITE.z);
+  if (r >= 150) return h;
+  const t = Math.max(0, Math.min(1, (r - 70) / 80)), k = t * t * (3 - 2 * t);
+  return siteH + (h - siteH) * k; }
 async function pixels(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status); const blob = await r.blob();
   let src; try { src = await createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" }); }
   catch (e) { src = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(blob); }); }
@@ -352,7 +362,7 @@ async function pixels(url) { const r = await fetch(url); if (!r.ok) throw new Er
   return g.getImageData(0, 0, c.width, c.height); }
 function decodeH(img, h0) { const d = img.data, n = img.width * img.height, out = new Float32Array(n), sea = new Uint8Array(n);
   for (let k = 0; k < n; k++) { out[k] = (d[k * 4] * 256 + d[k * 4 + 1]) / 10 - 20 - h0; sea[k] = d[k * 4 + 2] > 127 ? 1 : 0; } return { out, sea }; }
-const land = { buildings: 0, ok: false };
+const land = { buildings: 0, ok: false, nearBuildings: [], seaCells: [], bounds: null };
 try {
   const meta = await (await fetch(new URL("data/landscape.json?v=0.6.0", import.meta.url).href)).json();
   Object.assign(LS, { n: meta.near.size, x0: meta.near.x0, x1: meta.near.x1, n0: meta.near.n0, n1: meta.near.n1, cell: meta.near.cell_m, h0: meta.h0 });
@@ -360,7 +370,15 @@ try {
     pixels(new URL("data/heights.png?v=0.6.0", import.meta.url).href),
     pixels(new URL("data/far.png?v=0.6.0", import.meta.url).href),
     fetch(new URL("data/buildings.bin?v=0.6.0", import.meta.url).href).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]);
-  LS.h = decodeH(nearImg, LS.h0).out;
+  const decH = decodeH(nearImg, LS.h0); LS.h = decH.out;
+  siteH = hAtRaw(SITE.x, SITE.z);
+  land.bounds = { x0: LS.x0, x1: LS.x1, z0: -LS.n1, z1: -LS.n0 };
+  // sea cells near the replica site, for the inland coastal setback of the pasture parcels
+  for (let j = 0; j < LS.n; j += 3) for (let i = 0; i < LS.n; i += 3) {
+    if (!decH.sea[j * LS.n + i]) continue;
+    const sx = LS.x0 + (i + 0.5) * LS.cell - SITE.x, sz = (j + 0.5) * LS.cell - LS.n1 - SITE.z;
+    if (Math.abs(sx) <= 3200 && Math.abs(sz) <= 3200) land.seaCells.push([sx, sz]);
+  }
   const SEA = -LS.h0; // sea level in world y (the farm stands at y = 0)
   // near terrain, coloured by the cover map (OpenStreetMap roads, beaches, town; steppe tones), with close-up soil detail round the farm
   const W = LS.x1 - LS.x0, Dn = LS.n1 - LS.n0, seg = LOW ? 319 : 639;
@@ -377,7 +395,12 @@ try {
   { const f = decodeH(farImg, LS.h0), n = farImg.width, half = meta.far.half_extent_m;
     const fg = new THREE.PlaneGeometry(half * 2, half * 2, n - 1, n - 1); fg.rotateX(-Math.PI / 2);
     const P = fg.attributes.position, C = new Float32Array(P.count * 3);
-    for (let i = 0; i < P.count; i++) { const y = f.out[i]; P.setY(i, y); const t = Math.min(1, Math.max(0, (y - SEA) / 140)), v = 0.9 + 0.2 * Math.sin(i * 12.9898);
+    for (let i = 0; i < P.count; i++) { const y = f.out[i], px = P.getX(i), pz = P.getZ(i);
+      // v0.10.1: keep the coarse far ring well below the near terrain inside the
+      // near box, so its 800 m cells never poke through the farm pad or the green parcels
+      const inside = px > LS.x0 - 900 && px < LS.x1 + 900 && pz > -LS.n1 - 900 && pz < -LS.n0 + 900;
+      P.setY(i, inside ? y - 80 : y);
+      const t = Math.min(1, Math.max(0, (y - SEA) / 140)), v = 0.9 + 0.2 * Math.sin(i * 12.9898);
       C[i * 3] = (0.30 + 0.06 * t) * v; C[i * 3 + 1] = (0.25 + 0.04 * t) * v; C[i * 3 + 2] = (0.155 + 0.02 * t) * v; }
     fg.setAttribute("color", new THREE.BufferAttribute(C, 3)); fg.computeVertexNormals();
     scene.add(new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))); }
@@ -392,6 +415,7 @@ try {
     const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), s4 = new THREE.Vector3(), p4 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), c4 = new THREE.Color();
     for (let k = 0, o = 8; k < cnt; k++, o += 10) { const x = dv.getInt16(o, true) / 2, z = dv.getInt16(o + 2, true) / 2, w = dv.getUint16(o + 4, true) / 10, l = dv.getUint16(o + 6, true) / 10, a = dv.getUint8(o + 8) / 255 * Math.PI, h = dv.getUint8(o + 9) / 4;
       p4.set(x, hAt(x, z) - 1, z); q4.setFromAxisAngle(up, a); s4.set(w, h + 1, l); m4.compose(p4, q4, s4); bm.setMatrixAt(k, m4);
+      if (Math.abs(x - SITE.x) <= 1800 && Math.abs(z - SITE.z) <= 1800) land.nearBuildings.push([x - SITE.x, z - SITE.z, w, l, a, h]);
       const t = tones[(k * 2654435761 >>> 0) % tones.length]; c4.setRGB(t[0], t[1], t[2]); bm.setColorAt(k, c4); }
     bm.computeBoundingSphere(); scene.add(bm); land.buildings = cnt; }
   // place names
@@ -487,7 +511,7 @@ function frame() { const dt = Math.min(clock.getDelta(), 0.1); windU.value += dt
   frames++; acc += dt; if (acc > 1) { fps = frames / acc; frames = 0; acc = 0; perf.fps = Math.round(fps); perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles; if (Q.has("debug")) $("st").textContent = `${perf.fps} fps · ${perf.calls} draws · ${(perf.tris / 1000).toFixed(0)}k tris`; } }
 resize(); applySun(); $("st").textContent = "";
 renderer.setAnimationLoop(frame);
-window.__arg3d = { perf, renderer, scene, camera, controls, farmGroup, siteX, siteY, siteZ, rotation: SITE.rotation, hAt, glb: window.__a3dglb || null };
+window.__arg3d = { perf, renderer, scene, camera, controls, farmGroup, siteX, siteY, siteZ, rotation: SITE.rotation, hAt, views: VIEWS, go, glb: window.__a3dglb || null };
 dispatchEvent(new Event("arg3d-ready"));
 // the shared world interface (same shape as the Wales world will use)
 window.cedwynWorld = new ThreeBackend({ renderer, scene, camera, state, applySun, go, frame });
