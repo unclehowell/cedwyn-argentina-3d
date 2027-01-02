@@ -1275,7 +1275,7 @@ async function boot() {
     addLayerNote: "Supply {src, house:[u,v], pin:{at:[u,v], world:[x,z]}} in MAP_LAYERS; two-skewer solve registers it on the house anchor." };
   window.__argWalk = { STOPS, showStop, startPlay, stopPlay, cancelAutoStart, get stop() { return stop; } };
   // Any deliberate control use before the 3 s mark cancels the auto-start.
-  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, e => {
+  ["pointerdown", "keydown", "click"].forEach(ev => document.addEventListener(ev, e => {
     const t = e.target;
     if (t && t.closest && t.closest(".a3d-bar, #arg-rail, #arg-opacity, #arg-transport, .tour-modes, #arg-share, #arg-joy, #tour-panel, .a3d-tr, #c")) cancelAutoStart();
   }, { capture: true, passive: true }));
