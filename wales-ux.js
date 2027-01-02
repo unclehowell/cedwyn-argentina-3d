@@ -1,4 +1,4 @@
-// Argentina 3D v0.10.3 (preview 0.10.3a) — Wales UX + 2027–2037 Cedwyn Park mock walkthrough.
+// Argentina 3D v0.10.4 (preview 0.10.4a) — Wales UX + 2027–2037 Cedwyn Park mock walkthrough.
 // v0.10.3 (2 Jan 2027, same PR #24, owner correction via Muse): the social
 // share panel and buttons are removed. Controls follow the Wales 3D pattern:
 // one round glass Views/settings button top-right opens a dialog with the
@@ -1108,26 +1108,14 @@ function buildLivestock() {
   return group;
 }
 
-// ---- overlays: year sits below the header chips, never over the acreage line ----
+// ---- overlays: keep the 3D stage under the family header only; scene text lives in Settings or the player bar ----
 function layoutOverlays() {
-  // Fit the 3D stage under the family header so the bottom transport bar and
-  // the whole scene stay inside the viewport (no controls below the fold).
+  // Fit the 3D stage under the family header so the player bar and the whole
+  // scene stay inside the viewport (no controls below the fold).
   const stageEl = document.querySelector(".a3d-stage"), hdrEl = document.querySelector(".ghf-v2");
-  if (stageEl && hdrEl) {
-    const hh = Math.round(hdrEl.getBoundingClientRect().height || 0);
-    if (hh > 0 && hh < 400) stageEl.style.height = Math.max(380, Math.round(window.innerHeight - hh)) + "px";
-  }
-  const tl = document.querySelector(".a3d-tl"), year = $("arg-year"), rail = $("arg-rail"), op = $("arg-opacity");
-  if (!tl || !year) return;
-  const host = year.offsetParent || document.querySelector(".a3d-stage") || document.body;
-  const hostTop = host.getBoundingClientRect().top;
-  const top = Math.round(tl.getBoundingClientRect().bottom - hostTop + 8);
-  year.style.top = top + "px";
-  const fs = parseFloat(getComputedStyle(year).fontSize) || 60;
-  const railTop = Math.round(top + Math.max(year.offsetHeight || 0, fs) + 12);
-  document.documentElement.style.setProperty("--arg-rail-top", railTop + "px");
-  if (rail) rail.style.top = railTop + "px";
-  if (op) op.style.top = railTop + "px";
+  if (!stageEl || !hdrEl) return;
+  const hh = Math.round(hdrEl.getBoundingClientRect().height || 0);
+  if (hh > 0 && hh < 400) stageEl.style.height = Math.max(380, Math.round(window.innerHeight - hh)) + "px";
 }
 
 // ---- walkthrough transport ----
@@ -1150,17 +1138,12 @@ function showStop(i) {
     world.controls.target.set(world.siteX + bx, world.siteY + 4, world.siteZ + bz);
     world.controls.update();
   }
-  const year = $("arg-year"), sub = $("arg-subtitle");
-  if (year) {
-    year.textContent = String(s.year);
-    layoutOverlays();
-    year.classList.add("show");
-    clearTimeout(yearTimer);
-    yearTimer = setTimeout(() => year.classList.remove("show"), 10000); // fade after 10 s
-  }
-  if (sub) { sub.textContent = s.line; sub.hidden = false; } // one line, no initial year
+  // No year or caption on the scene: the walkthrough line moves to the Settings
+  // modal and a compact year/step label sits in the lower player bar.
+  const sub = $("arg-subtitle");
+  if (sub) { sub.textContent = s.line; sub.hidden = false; }
   const label = $("arg-stop-label");
-  if (label) label.textContent = "2027–2037 walkthrough · " + (stop + 1) + "/" + STOPS.length;
+  if (label) label.textContent = s.year + " · " + (stop + 1) + "/" + STOPS.length;
   syncTransport();
 }
 function syncTransport() {
@@ -1244,8 +1227,6 @@ async function boot() {
   world = window.__arg3d; tour = window.__argTour;
   const fly = $("tour-flywheel");
   if (fly) { fly.hidden = true; const t = $("tour-fly-toggle"); if (t) t.setAttribute("aria-pressed", "false"); }
-  // move the night notice into the header chip row so it never sits under the year overlay
-  { const night = $("night"), tl = document.querySelector(".a3d-tl"); if (night && tl && night.parentElement !== tl) tl.append(night); }
   buildPark(window.__a3dland || null);
   if (parcelInfo && world.views) {
     // frame the whole green patch (centred on the farm) in the pasture view
@@ -1278,6 +1259,12 @@ async function boot() {
   buildSkewer();
   buildRail();
   bindTransport();
+  // Playback/Interactive toggle (top-centre) and the modal tour-mode buttons:
+  // choosing anything other than guided stops the 2027–2037 playback at once.
+  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+    cancelAutoStart();
+    if (b.dataset.mode !== "guided") stopPlay();
+  }));
   bindJoystick();
   loop();
   window.__argSkewer = { layers, MAP_LAYERS, solveAlignment, applyPreset, peelFromLayer,
@@ -1286,7 +1273,7 @@ async function boot() {
   // Any deliberate control use before the 3 s mark cancels the auto-start.
   ["pointerdown", "keydown", "click"].forEach(ev => document.addEventListener(ev, e => {
     const t = e.target;
-    if (t && t.closest && t.closest("#arg-settings, #arg-settings-btn, #arg-rail, #arg-opacity, #arg-transport, .tour-modes, #arg-joy, #tour-panel, #c")) cancelAutoStart();
+    if (t && t.closest && t.closest("#arg-settings, #arg-settings-btn, #arg-topmid, #arg-rail, #arg-opacity, #arg-transport, .tour-modes, #arg-joy, #tour-panel, #c")) cancelAutoStart();
   }, { capture: true, passive: true }));
   window.__argPasture = parcelInfo ? {
     mode: "parcels", targetAcres: PASTURE_ACRES, toleranceAcres: PASTURE_TOL_ACRES,
