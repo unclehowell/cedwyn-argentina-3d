@@ -1180,6 +1180,7 @@ function bindSettings() {
   btn.onclick = () => { cancelAutoStart(); if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); };
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
   dlg.querySelectorAll("[data-close-settings]").forEach(b => b.onclick = () => dlg.close());
+  dlg.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { if (dlg.open) dlg.close(); }));
   dlg.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { dlg.close(); const t = $(b.dataset.open); if (t) t.showModal(); });
 }
 function bindTransport() {
