@@ -43,6 +43,28 @@
   <div class="arg-settings-links"><button type="button" class="tb" data-open="srcd" aria-haspopup="dialog" title="What each building is based on">ⓘ Sources</button><button type="button" class="tb" data-open="chg" aria-haspopup="dialog" title="Changelog">ⓘ Changelog</button></div>
  </div>
 </dialog>
+<!-- hidden tour elements kept for construction-tour.js (Wales 3D views replace the visible transport) -->
+<section class="tour-panel" id="tour-panel" hidden aria-live="polite">
+ <p id="tour-kicker" class="chip"></p>
+ <span id="tour-badge" class="tour-badge" hidden></span>
+ <h2 id="tour-title"></h2>
+ <img id="tour-photo" alt="">
+ <p id="tour-caption"></p>
+ <div class="tour-exhibits" id="tour-exhibit-list"></div>
+ <div class="tour-actions">
+  <button type="button" class="tb" id="tour-back">Skip back</button>
+  <button type="button" class="tb" id="tour-play">Play</button>
+  <button type="button" class="tb" id="tour-next">Next</button>
+ </div>
+</section>
+<div class="tour-joy" id="tour-joy" hidden aria-label="Street View joypad">
+ <button type="button" class="j-up" aria-label="Walk forward">▲</button>
+ <button type="button" class="j-left" aria-label="Strafe left">◀</button>
+ <button type="button" class="j-look" aria-label="Look around">↻</button>
+ <button type="button" class="j-right" aria-label="Strafe right">▶</button>
+ <button type="button" class="j-down" aria-label="Walk back">▼</button>
+</div>
+<aside class="tour-flywheel" id="tour-flywheel" aria-label="Flywheel weeks"></aside>
 <p id="night" class="a3d-night" hidden>It is night in Puerto Madryn now, so the view shows 4 pm. Move the sun to change it.</p>
 <div id="card" class="a3d-card" role="dialog" aria-live="polite" hidden><button type="button" id="cardx" class="x" aria-label="Close">×</button><b id="cardt"></b><p id="cardd"></p></div>
 <noscript><p class="a3d-night">The 3D world needs JavaScript and WebGL.</p></noscript>
