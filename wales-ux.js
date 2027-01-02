@@ -752,20 +752,20 @@ function buildGolf(park, parcels, info, prnd, c0) {
   const inGreen = (u, v) => parcels.some(c => pip(u, v, c.poly));
   const nearHole = (u, v, rr) => holes.some(h => Math.hypot(u - h.gu, v - h.gv) < rr) || ponds.some(p => Math.hypot(u - p[0], v - p[1]) < rr + 6);
   const rim = parcels.filter(c => { const [dx, dz] = toW(c.cx, c.cy); return Math.hypot(c.cx, c.cy) > 200 && (dz > 180 || Math.abs(dx) > 330); });
-  for (let tries = 0; tries < 4000 && pineSpots.length < 120; tries++) {
-    const useRim = rim.length && prnd() < 0.45;
-    const base = useRim ? rim[(prnd() * rim.length) | 0] : (prnd() < 0.25 ? pondParcels[(prnd() * pondParcels.length) | 0] : holeParcels[(prnd() * holeParcels.length) | 0]);
-    const a = prnd() * Math.PI * 2, rr = useRim ? 8 + prnd() * 26 : 30 + prnd() * 24;
+  for (let tries = 0; tries < 14000 && pineSpots.length < 300; tries++) {
+    const useRim = rim.length && prnd() < 0.35;
+    const base = useRim ? rim[(prnd() * rim.length) | 0] : (prnd() < 0.2 ? pondParcels[(prnd() * pondParcels.length) | 0] : holeParcels[(prnd() * holeParcels.length) | 0]);
+    const a = prnd() * Math.PI * 2, rr = useRim ? 8 + prnd() * 30 : 24 + prnd() * 42;
     const u = base.cx + Math.cos(a) * rr, v = base.cy + Math.sin(a) * rr;
     if (!inGreen(u, v)) continue;
-    if (Math.hypot(u, v) < 140) continue;
-    if (nearHole(u, v, 24)) continue;
-    if (pineSpots.some(p => Math.hypot(u - p.u, v - p.v) < 7.5)) continue;
-    pineSpots.push({ u, v, h: 11 + prnd() * 7 });
+    if (Math.hypot(u, v) < 130) continue;
+    if (nearHole(u, v, 20)) continue;
+    if (pineSpots.some(p => Math.hypot(u - p.u, v - p.v) < 5.2)) continue;
+    pineSpots.push({ u, v, h: 13 + prnd() * 10 });
   }
   const NP = pineSpots.length;
   const pineTrunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.28, 0.4, 3.2, 6), new THREE.MeshStandardMaterial({ color: 0x4a3627, roughness: 1 }), NP);
-  const pineCones = new THREE.InstancedMesh(new THREE.ConeGeometry(2.9, 1, 8, 1), new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true }), NP);
+  const pineCones = new THREE.InstancedMesh(new THREE.ConeGeometry(3.4, 1, 8, 1), new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true }), NP);
   pineSpots.forEach((p, k) => {
     const [dx, dz] = toW(p.u, p.v), gy = groundY(p.u, p.v);
     e.set(0, prnd() * 6.3, 0); q.setFromEuler(e);
