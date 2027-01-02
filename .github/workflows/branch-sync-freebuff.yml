@@ -1,0 +1,43 @@
+name: branch-sync-freebuff
+on:
+  push:
+    paths:
+      - '.github/workflows/branch-sync-freebuff.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: "!contains(github.event.head_commit.message, 'remove temp sync workflow')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/argentina-farmstead-clear-ground
+          fetch-depth: 0
+      - name: Fetch changed files
+        run: |
+          set -euo pipefail
+          curl -fsS -o wales-ux.js https://temp.sh/MuMkO/wales-ux.js
+          curl -fsS -o index.html https://temp.sh/jRXUB/index.html
+          curl -fsS -o sw.js https://temp.sh/FxFgv/sw.js
+          curl -fsS -o worker/bfe-argentina-3d.js https://temp.sh/XOkHb/bfe-argentina-3d.js
+          curl -fsS -o VERSION https://temp.sh/wdOEy/VERSION
+          curl -fsS -o CHANGELOG.md https://temp.sh/AxvrG/CHANGELOG.md
+          curl -fsS -o README.md https://temp.sh/kOPUf/README.md
+          curl -fsS -o agent.md https://temp.sh/GjXoL/agent.md
+          test "$(wc -c < wales-ux.js)" -eq 71650
+          test "$(wc -c < index.html)" -eq 23232
+          test "$(wc -c < sw.js)" -eq 991
+          test "$(wc -c < worker/bfe-argentina-3d.js)" -eq 4167
+          test "$(wc -c < VERSION)" -eq 7
+          test "$(wc -c < CHANGELOG.md)" -eq 14453
+          test "$(wc -c < README.md)" -eq 7545
+          test "$(wc -c < agent.md)" -eq 5140
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff-argentina-3d"
+          git config user.email "noreply@freebuff.com"
+          git add wales-ux.js index.html sw.js worker/bfe-argentina-3d.js VERSION CHANGELOG.md README.md agent.md
+          git commit -m "Argentina 3D v0.10.2: cancel 3 s auto-start on any control use"
+          git push origin HEAD:fix/argentina-farmstead-clear-ground
