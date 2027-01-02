@@ -1,4 +1,7 @@
-// Argentina 3D v0.10.1 (preview 0.10.1c) — Wales UX + 2027–2037 Cedwyn Park mock walkthrough.
+// Argentina 3D v0.10.2 (preview 0.10.2a) — Wales UX + 2027–2037 Cedwyn Park mock walkthrough.
+// v0.10.2 (2 Jan 2027, same PR #24): the 3 s auto-start cancels as soon as the
+// visitor uses a view, map rail, transport, tour mode, share panel, joystick,
+// tour panel or canvas, so it never overrides a chosen view.
 // v0.10.1c owner gate (2 Jan 2027, same PR #24): map layers never cover the
 // farm, square parcels or golf — they stay off on load and after the walkthrough,
 // and a chosen rail level shows alone at 45% by default. Golf detail is
@@ -71,7 +74,7 @@ const LAYER_Y = { "base-green": 110, "historic-slot": 165, "park-plan-2037": 220
 const MAP_PEEL_OPACITY = 0.45;
 
 let world = null, tour = null;
-let stop = -1, playing = false, playTimer = 0, yearTimer = 0;
+let stop = -1, playing = false, playTimer = 0, yearTimer = 0, autoStartTimer = 0;
 let greenNow = 0, greenTarget = 0;
 let park = null, skewer = null, layers = [], selectedLayer = null;
 let parcelInfo = null;
@@ -167,7 +170,11 @@ function aerialCamera() {
   world.controls.target.set(world.siteX, world.siteY + 120, world.siteZ);
   world.controls.update();
 }
+// Cancel the 3 s auto-start when the visitor picks a view, a map level or any
+// other control first, so the tour never overrides their choice.
+function cancelAutoStart() { if (autoStartTimer) { clearTimeout(autoStartTimer); autoStartTimer = 0; } }
 function applyPreset() { // clean 3D view: map layers off, so nothing covers farm, parcels or golf
+  cancelAutoStart();
   stopPlay();
   if (skewer) skewer.visible = false;
   layers.forEach(l => { l.mat.opacity = 0; l.mesh.visible = false; });
@@ -180,6 +187,7 @@ function applyPreset() { // clean 3D view: map layers off, so nothing covers far
 function peelFromLayer(id) {
   const n = layers.findIndex(l => l.id === id); // 0-based; rail number is n+1
   if (n < 0) return;
+  cancelAutoStart();
   if (skewer) skewer.visible = true;
   layers.forEach((l, i) => {
     l.mat.opacity = i === n ? MAP_PEEL_OPACITY : 0;
@@ -225,7 +233,7 @@ function buildRail() {
   });
   const hide = document.createElement("button");
   hide.type = "button"; hide.className = "rail-btn"; hide.textContent = "Hide maps";
-  hide.onclick = () => { if (skewer) skewer.visible = false; selectedLayer = null; syncRail(); };
+  hide.onclick = () => { cancelAutoStart(); if (skewer) skewer.visible = false; selectedLayer = null; syncRail(); };
   rail.append(hide);
   rail.style.setProperty("--rail-h", rail.offsetHeight + "px");
   const range = $("arg-opacity-range");
@@ -1265,7 +1273,12 @@ async function boot() {
   loop();
   window.__argSkewer = { layers, MAP_LAYERS, solveAlignment, applyPreset, peelFromLayer,
     addLayerNote: "Supply {src, house:[u,v], pin:{at:[u,v], world:[x,z]}} in MAP_LAYERS; two-skewer solve registers it on the house anchor." };
-  window.__argWalk = { STOPS, showStop, startPlay, stopPlay, get stop() { return stop; } };
+  window.__argWalk = { STOPS, showStop, startPlay, stopPlay, cancelAutoStart, get stop() { return stop; } };
+  // Any deliberate control use before the 3 s mark cancels the auto-start.
+  ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, e => {
+    const t = e.target;
+    if (t && t.closest && t.closest(".a3d-bar, #arg-rail, #arg-opacity, #arg-transport, .tour-modes, #arg-share, #arg-joy, #tour-panel, .a3d-tr, #c")) cancelAutoStart();
+  }, { capture: true, passive: true }));
   window.__argPasture = parcelInfo ? {
     mode: "parcels", targetAcres: PASTURE_ACRES, toleranceAcres: PASTURE_TOL_ACRES,
     acres: parcelInfo.acres, areaAcres: parcelInfo.acres, parcels: parcelInfo.parcels,
@@ -1275,6 +1288,6 @@ async function boot() {
       centre: [c.cx, c.cy], poly: c.poly, buildings: c.buildings }))
   } : { mode: "parcels", acres: 0 };
   // Wales begins on load: preset sandwich first, then the walkthrough plays.
-  setTimeout(() => { if (!playing && stop < 0) startPlay(); }, 3000);
+  autoStartTimer = setTimeout(() => { autoStartTimer = 0; if (!playing && stop < 0) startPlay(); }, 3000);
 }
 boot().catch(err => console.error("Wales UX / walkthrough failed", err));

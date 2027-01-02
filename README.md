@@ -34,7 +34,7 @@ branch or pull request at `https://<branch>.cedwyn-argentina-3d.pages.dev/`, wit
 
 ## Version, deploy and rollback
 
-Current version: 0.10.1 (see `VERSION` and the page footer). `agent.md` lists the rules for agents who change this repo.
+Current version: 0.10.2 (see `VERSION` and the page footer). `agent.md` lists the rules for agents who change this repo.
 
 The apex at https://bucklerfamily.estate/argentina-3d/ is served by the Cloudflare Worker `worker/bfe-argentina-3d.js` (source 1.1.0).
 The Worker reads HTML and `VERSION` fresh from `main`. A push to `main` is not live on the apex until the Worker is deployed
@@ -53,6 +53,7 @@ https://unclehowell.github.io/cedwyn-argentina-3d/ and the Pages site https://ce
 - Share buttons (Share, Copy link, X, Facebook, WhatsApp, Email) are visible and usable in a glass panel top-right on desktop and mobile.
 - No year/acreage overlap: the year top is placed below the header chips and the map rail below the year, on desktop (1024×700) and mobile (390×844); the night notice sits in the chip row so it never covers the year.
 - Verify the externally rendered preview before relaying its URL: 3D starts, 12:00 sun renders, header/footer/theme present, map layers do not cover the view, square parcel lines with no building parcel green, golf holes/flags/greens/golfers/buggies distinct inside green parcels, completed Great House layout with white walls, share buttons visible and usable, no year/acreage overlap, acreage text shown. Record the evidence in pull request #24, `agent.md`, `CHANGELOG.md` and this README.
+- Auto-start: the 2027–2037 walkthrough still starts 3 s after boot when the visitor touches no control. Any deliberate use of a view button (for example Golf or 220 acres), a map rail level, the opacity slider, the walkthrough transport, tour modes, the share panel, the joystick, the tour panel or the 3D canvas before 3 s cancels the auto-start, so it never overrides the visitor's choice (v0.10.2, 2 Jan 2027).
 - Watch MCP is the primary channel, with the private token kept private via hive/FAO (`WATCH_SEAT_TOKEN`); GitHub comments are the fallback when the token is not set.
 - One pull request only (PR #24); no parallel PR. Auto-merge only after 4 h idle; bypass only on owner express instruction. Never use Proton or the Tab agent. Re-release +0.0.1 after merge. Suspected means suspected, not alleged. VERIFY, never guess.
 
