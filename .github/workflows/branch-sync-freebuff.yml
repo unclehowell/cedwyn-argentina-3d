@@ -1,0 +1,30 @@
+name: branch-sync-freebuff
+on:
+  push:
+    paths:
+      - '.github/workflows/branch-sync-freebuff.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: "!contains(github.event.head_commit.message, 'remove temp sync workflow')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/argentina-farmstead-clear-ground
+          fetch-depth: 0
+      - name: Fetch changed file
+        run: |
+          set -euo pipefail
+          curl -fsS -X POST -o wales-ux.js https://temp.sh/SjTjy/wales-ux.js
+          test "$(wc -c < wales-ux.js)" -eq 71659
+          grep -q 'pointerdown", "keydown", "click' wales-ux.js
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff-argentina-3d"
+          git config user.email "noreply@freebuff.com"
+          git add wales-ux.js
+          git commit -m "Argentina 3D v0.10.2: also cancel auto-start on click events"
+          git push origin HEAD:fix/argentina-farmstead-clear-ground
