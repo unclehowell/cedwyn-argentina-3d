@@ -1,0 +1,30 @@
+name: branch-sync-freebuff
+on:
+  push:
+    paths:
+      - '.github/workflows/branch-sync-freebuff.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/argentina-farmstead-clear-ground
+          fetch-depth: 0
+      - name: fetch and commit
+        run: |
+          set -euo pipefail
+          mkdir -p _sync/models
+          curl -fsSL --retry 4 -o _sync/index.html https://envs.sh/HftQDj1v.html
+          curl -fsSL --retry 4 -o _sync/models/tymawr.glb https://envs.sh/eHyNzF06.glb
+          test "$(wc -c < _sync/index.html)" -eq 24948
+          test "$(wc -c < _sync/models/tymawr.glb)" -eq 169012
+          cp _sync/index.html index.html
+          cp _sync/models/tymawr.glb models/tymawr.glb
+          git config user.name "Freebuff-argentina-3d"
+          git config user.email "noreply@freebuff.com"
+          git add index.html models/tymawr.glb
+          git commit -m "argentina-3d v0.10.3 fix: restore hidden tour DOM for construction-tour.js; re-attach GLB texture bufferViews"
+          git push origin HEAD:fix/argentina-farmstead-clear-ground
