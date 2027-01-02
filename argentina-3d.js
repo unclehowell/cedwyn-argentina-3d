@@ -1,4 +1,4 @@
-// Great House II · Patagonia — 3D world (separate from the Wales world). v0.10.0 (courtyard and 220-acre views; north stable block across the courtyard from the south block; green pasture in wales-ux.js)
+// Great House II · Patagonia — 3D world (separate from the Wales world). v0.10.3 (owner correction via Muse, same PR #24: stable roofs the right way round (slope sign fixed), low front walls and greenhouse removed from the model, 3 ft (0.91 m) grass against the buildings, pine forest round the golf course, green pasture patch in wales-ux.js)
 // Tŷ Mawr reconstructed from the 1974 measured survey and the family-album photographs shown on the Patagonia pages.
 // Every dimension marked GUESS in SOURCES (see sources.json) is a best guess, not evidence. — Sion's Tab agent
 import * as THREE from "three";
@@ -132,7 +132,7 @@ function range(o) {
   const base = mtx(x, 0, z, ry); put(g, wall, base);
   const Ls = Math.hypot(dep / 2, rise), slope = Ls + over, a = Math.atan2(rise, dep / 2), c = slope / 2;
   for (const s of [1, -1]) { const cz = s * c * Math.cos(a), cy = ridgeY - c * Math.sin(a) + 0.07 / Math.cos(a);
-    put(new THREE.BoxGeometry(len + verge * 2, 0.11, slope), roof, base.clone().multiply(mtx(0, cy, cz, 0, -s * a))); }
+    put(new THREE.BoxGeometry(len + verge * 2, 0.11, slope), roof, base.clone().multiply(mtx(0, cy, cz, 0, s * a))); } // v0.10.3: slope the right way round (outer eave lower than ridge)
   put(new THREE.CylinderGeometry(0.13, 0.13, len + verge * 2, 8, 1), roof === "pantile" ? "pantile" : "ridge", base.clone().multiply(mtx(0, ridgeY + 0.08, 0, 0, 0, Math.PI / 2)));
   skirt(base, len, dep);
   return { ridgeY, base };
@@ -223,9 +223,8 @@ function farm() {
   for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { put(new THREE.BoxGeometry(0.9, 0.8, 0.55), "stone", T.clone().multiply(mtx(-2.1 + i * 1.4, 15.4, s * 2.5))); put(new THREE.BoxGeometry(0.55, 0.8, 0.9), "stone", T.clone().multiply(mtx(s * 2.5, 15.4, -2.1 + i * 1.4))); }
   for (const x of [-4, 0, 4]) archAt(mtx(56 + x, 0, -30.2), 0.9, 2.6);
   pick("Church", "Photograph 1 (aerial): the church stands north-east of the house. Its position comes from the aerial view; its form is simplified.", 52, 6, -34, 26, 15, 9);
-  // dry-stone walls and gravel yards (photographs 2 and 3)
-  dsWall(-11, 13.5, 26, 13.5, 1.2, 0.62, [[1.0, 4.6]]); dsWall(-11, 4.8, -11, 13.5); dsWall(26, 3.2, 26, 13.5);
-  dsWall(-10.8, -13.6, -10.8, -3.1, 1.15, 0.55, [[3.5, 6.5]]);
+  // v0.10.3 (owner correction): low front walls removed. Gravel yards and the
+  // white field gate stay; no low dry-stone walls stand in front of the house.
   gravel(-10.6, 25.6, 3.4, 13.1); gravel(-27.2, -10.8, -13.6, -3.1); gravel(8.6, 12.0, 13.5, 60);
   fieldGate(10.25, 13.5, 3.3);
   // a windbreak of poplars to the north, as estancias in the Chubut valley plant them (setting, best guess)
@@ -288,7 +287,7 @@ function northStableBlock() {
   for (const s of [1, -1]) {
     const roofGeo = new THREE.BoxGeometry(len + 0.3, 0.11, slope);
     if (UV_SCALE.slate) boxUV(roofGeo, UV_SCALE.slate);
-    add(roofGeo, "slate", cx, ridgeY - c * Math.sin(a) + 0.07, cz + s * c * Math.cos(a), -s * a);
+    add(roofGeo, "slate", cx, ridgeY - c * Math.sin(a) + 0.07, cz + s * c * Math.cos(a), s * a); // v0.10.3: stable roof slope the right way round
   }
   add(new THREE.CylinderGeometry(0.13, 0.13, len + 0.3, 8), "ridge", cx, ridgeY + 0.08, cz, 0, 0, Math.PI / 2);
   // five green stable doors and arched windows facing south into the courtyard (+z face)
@@ -322,6 +321,44 @@ farm();
 // v0.2.0: laid out as the photographs show it, front to the south, outbuildings to the west, church to the north-east
 for (const [k, list] of Object.entries(buckets)) { const mesh = new THREE.Mesh(merge(list), M[k]); mesh.castShadow = !["lawn", "gravel", "glass"].includes(k); mesh.receiveShadow = true; farmGroup.add(mesh); }
 farmGroup.add(northStableBlock());
+// v0.10.3 (owner correction): 3 ft (0.91 m) grass against the buildings. Tall
+// tussocks hug every building wall in the farm's local frame, so they rotate
+// and sit with the farmstead (GLB model and drawn fallback alike).
+function buildingGrass() {
+  const RECTS = [
+    [-6.0, 6.0, -3.5, 3.5],      // Great House
+    [-11.0, -4.5, -2.6, 4.0],    // stone gable bay
+    [5.0, 22.0, -3.5, 3.0],      // pantile range
+    [-28.0, -13.0, -3.2, 3.2],   // south stable block
+    [-38.0, -27.0, -19.5, 4.5],  // west barn
+    [-24.5, -9.5, -22.3, -16.0], // north (rear) stable block
+    [-5.6, 2.4, 3.1, 5.2]        // porch
+  ];
+  const spots = [];
+  for (const [x1, x2, z1, z2] of RECTS) {
+    const off = () => 0.35 + rnd() * 1.25;
+    for (let x = x1; x <= x2; x += 0.55) {
+      spots.push([x + (rnd() - 0.5) * 0.3, z1 - off()]); spots.push([x + (rnd() - 0.5) * 0.3, z2 + off()]);
+    }
+    for (let z = z1; z <= z2; z += 0.55) {
+      spots.push([x1 - off(), z + (rnd() - 0.5) * 0.3]); spots.push([x2 + off(), z + (rnd() - 0.5) * 0.3]);
+    }
+  }
+  const n = spots.length;
+  const mat = windMat(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.95 }));
+  const tm = new THREE.InstancedMesh(tussockGeo(), mat, n);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
+  const yrs = new THREE.Vector3(0, 1, 0);
+  spots.forEach(([x, z], i) => {
+    q.setFromAxisAngle(yrs, rnd() * 6.3);
+    sc.set(1.0 + rnd() * 0.35, 1.35 + rnd() * 0.3, 1.0 + rnd() * 0.35); // 3 ft (0.91 m) tall against the walls
+    pos.set(x, 0.02, z); m.compose(pos, q, sc); tm.setMatrixAt(i, m);
+  });
+  tm.castShadow = !LOW; tm.receiveShadow = true; tm.name = "building-grass";
+  window.__argGrass = { heightM: 0.91, heightFt: 3, count: n };
+  return tm;
+}
+farmGroup.add(buildingGrass());
 picks.forEach(p => farmGroup.add(p));
 { const sk = new THREE.Mesh(merge(skirts.map(g => g.index ? g.toNonIndexed() : g)), new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); sk.renderOrder = 1; farmGroup.add(sk); }
 // v0.3.0 (8 Nov 2026, cedwyn#528): Tŷ Mawr (Great House) from the latest model (section/revival-ar models/tymawr.glb v0.2.3,
@@ -483,8 +520,8 @@ const VIEWS = {
   above: [[8, 150, 60], [-8, 0, 4]],
   // Courtyard: west barn + connected south block, separate rear block set further back
   courtyard: [[12, 24, 14], [-20, 1, -11]],
-  // The whole 220 acres of pasture fields (radius 532.3 m) in one frame
-  pasture: [[0, 820, 640], [0, 0, 0]],
+  // The whole green pasture patch around the farm (updated in wales-ux.js once selected)
+  pasture: [[0, 980, 900], [0, 0, 0]],
   // Geographic views: Puerto Madryn is NNW; the nearest coast is east of the replica site.
   sea: [[-100, 18, -20], [2344, -14, 0]],
   town: [[120, 180, 160], [-1453, -60, -3153]],

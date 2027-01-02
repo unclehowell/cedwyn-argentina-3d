@@ -1,45 +1,31 @@
-// Argentina 3D v0.10.2 (preview 0.10.2a) — Wales UX + 2027–2037 Cedwyn Park mock walkthrough.
-// v0.10.2 (2 Jan 2027, same PR #24): the 3 s auto-start cancels as soon as the
-// visitor uses a view, map rail, transport, tour mode, share panel, joystick,
-// tour panel or canvas, so it never overrides a chosen view.
-// v0.10.1c owner gate (2 Jan 2027, same PR #24): map layers never cover the
-// farm, square parcels or golf — they stay off on load and after the walkthrough,
-// and a chosen rail level shows alone at 45% by default. Golf detail is
-// oversized and brightly coloured so holes, flags, greens, ponds, golfers and
-// buggies read at desktop and mobile sizes. Share buttons are visible and
-// usable. Fresh white Great House render, no year/acreage overlap, header/
-// footer/theme gate and 220.00 acres in 64 square parcels stay as before.
-// v0.10.1 (1 Jan 2027, owner feedback): 220 acres of green pasture drawn as
-// square parcels on an 8 × 8 grid (64 × 3.4375 acres = 220.00 acres, target
-// 220 ± 2.0) in one compact block on open steppe inland/south-west of the
-// farm, away from the town and the coast. Every square parcel in the block is
-// free of mapped buildings (8 m clearance), at least 600 m inland from the
-// mapped sea and 300 m inside the terrain edge, so green is only on
-// uninhabited parcels and never on a building or a parcel with buildings.
-// Golf-course detail sits inside the green parcels: nine holes with greens,
-// cups, flags, fairways and bunkers, three ponds, a cart path, buggies and
-// golfers. The 2027–2037 walkthrough always shows the completed Great House
-// (white limewash render, slate roof, three chimneys) and the year overlay is
-// placed below the header chips so it never overlaps the acreage line.
-// v0.9.0: the reconstruction sits on 220 acres of green pasture fields;
-// trees, pond and paths still grow in over the ten years.
-// Same presentation as Wales 3D: map levels on a house skewer (preset: every
-// layer opacity 1, aerial on top, aerial camera; rail tap N peels maps
-// below N to opacity 0 and sets N and higher to opacity 1 — not a solo),
-// clean green base with no
-// parcel silhouettes, year big top-left fading after 10 s, one-line
-// description subtitles at standard size with no initial year, street
-// joystick bottom-middle and no bottom-right controls.
-// The skewer alignment framework is ready for Argentina map data: add a layer
-// with {src, house:[u,v], pin:{at:[u,v], world:[x,z]}} and the two-skewer
-// similarity solve registers it on the house anchor like the Wales maps.
+// Argentina 3D v0.10.3 (preview 0.10.3a) — Wales UX + 2027–2037 Cedwyn Park mock walkthrough.
+// v0.10.3 (2 Jan 2027, same PR #24, owner correction via Muse): the social
+// share panel and buttons are removed. Controls follow the Wales 3D pattern:
+// one round glass Views/settings button top-right opens a dialog with the
+// views, sun, tour modes, languages and Sources; the tour transport is a
+// Wales-style bottom gradient bar; the map rail stays on the left; the street
+// joystick stays bottom-middle. Nothing floats over the centre of the scene.
+// The green pasture is one irregular south-heavy patch centred on the farm
+// (farmhouse dead centre of the footprint); green may exceed 220 acres where
+// the shape requires it. Green only on uninhabited parcels: never a mapped
+// building or a parcel with a building (8 m clearance), 600 m inland from the
+// sea, 300 m inside the terrain edge. Golf detail sits inside the green
+// parcels, ringed by a pine forest. Docs: CHANGELOG.md, README.md, agent.md.
+// Brand guideline checked: unclehowell/cedwyn-brand GUIDELINE.md v0.1.0, as of
+// 2027-01-01 (glass, 16–24 px radii, soft two-layer shadows, tiny sans labels,
+// tabular numerals, touch-safe, reduced-motion safe, never obstructing).
+// v0.10.2: the 3 s auto-start cancels as soon as the visitor uses a view, map
+// rail, transport, tour mode, settings dialog, joystick or canvas.
+// v0.10.1c: map layers never cover the farm, parcels or golf; they stay off on
+// load and after the walkthrough, and a chosen rail level shows alone at 45%.
+// Fresh white Great House render, no year/acreage overlap, header/footer/theme.
 // Walkthrough is a mock: a proposed reconstruction sequence, not a dated
 // building account. Greening is a visual progression, desert to estate park.
 import * as THREE from "three";
 
 const $ = id => document.getElementById(id);
 const STOPS = [
-  { year: 2027, stage: 0, green: 0.00, line: "220 acres of square green pasture parcels are laid out on inland/south steppe near Puerto Madryn, away from town and coast." },
+  { year: 2027, stage: 0, green: 0.00, line: "Green pasture parcels are laid out around the farm on the south steppe near Puerto Madryn, away from town and coast." },
   { year: 2028, stage: 1, green: 0.04, line: "Groundworks and services cross the desert; the Great House footprint is set out." },
   { year: 2029, stage: 2, green: 0.08, line: "Foundations rise for Great House, the museum at the heart of the park." },
   { year: 2030, stage: 3, green: 0.14, line: "Lime-washed walls climb, stone bay first, as in the album photographs." },
@@ -49,7 +35,7 @@ const STOPS = [
   { year: 2034, stage: 7, green: 0.58, line: "Museum galleries open inside Great House; the exhibits tell the Cedwyn story." },
   { year: 2035, stage: 8, green: 0.72, line: "Irrigation greens the park core; young trees take hold round the farm." },
   { year: 2036, stage: 8, green: 0.87, line: "Woodland, meadow and pond spread — desert turning to estate parkland." },
-  { year: 2037, stage: 8, green: 1.00, line: "Cedwyn Park complete: Great House museum in 220 acres of green pasture parcels." }
+  { year: 2037, stage: 8, green: 1.00, line: "Cedwyn Park complete: Great House museum at the centre of its green pasture patch." }
 ];
 
 // Map layers, bottom of the skewer first; aerial is always the top level.
@@ -468,18 +454,25 @@ function selectParcelsOld(land) {
   };
 }
 
-// ---- v0.10.1 owner correction: square parcel block inland/south ----
-// 64 square parcels on an 8 × 8 grid aligned with the farmstead (side
-// sqrt(220 acres / 64) = 117.945 m; each parcel 3.4375 acres; total 220.00
-// acres). The block is placed on open steppe inland/south-west of the farm,
-// away from the town (north/north-west) and the coast (east). Every parcel in
-// the block is free of mapped buildings (8 m clearance), at least 600 m from
-// the mapped sea and 300 m inside the terrain edge, so every square is
-// uninhabited and green, and no green touches a building parcel.
-const PARCEL_GRID_N = 8;
+// ---- v0.10.3 owner correction: irregular green patch centred on the farm ----
+// The green pasture footprint is one irregular south-heavy patch (owner screenshot
+// patch shape) drawn on square parcels aligned with the farmstead. The patch
+// bounding box is centred on the farm (0 m offset): the farmhouse is dead centre
+// of the footprint. The shape carries a larger southern lobe, so green may exceed
+// 220 acres where the shape requires it; the exact computed acreage and parcel
+// count are reported on screen, in Sources and in window.__argPasture. Green is
+// only on uninhabited parcels: a parcel that meets a mapped building footprint
+// (8 m clearance), sits inside the 600 m coastal setback, or crosses the 300 m
+// terrain edge margin is never green.
+const PARCEL_GRID_N = 12; // search radius in 117.945 m parcel units around the farm
+const PATCH_POLYGON = [
+  [-546, -141], [-378, -378], [-158, -546], [158, -546], [378, -378], [546, -141],
+  [563, 70], [563, 264], [493, 440], [334, 563], [106, 563], [-106, 563],
+  [-334, 563], [-493, 442], [-563, 264], [-563, 70]
+]; // world offsets from the farm [east m, south m]; bbox -563..+563 both axes, centre = farm
+const PATCH_RANGE = 6; // parcel indices -6..6; parcel 0 is centred on the farm
 function selectParcels(land) {
-  const N = PARCEL_GRID_N;
-  const s = Math.sqrt(PASTURE_TARGET_M2 / (N * N));
+  const s = Math.sqrt(PASTURE_TARGET_M2 / 64); // 117.945 m square parcel unit = 3.4375 acres
   const parcelArea = s * s;
   const buildings = ((land && land.nearBuildings) || []).map(([dx, dz, w, l, a]) => {
     const [bu, bv] = toL(dx, dz);
@@ -488,86 +481,71 @@ function selectParcels(land) {
   const sea = ((land && land.seaCells) || []).map(([dx, dz]) => toL(dx, dz));
   const bounds = land && land.bounds || null;
   const cache = new Map();
+  let exB = 0, exC = 0, exE = 0;
   const cell = (i, j) => {
     const key = i + "," + j;
     if (cache.has(key)) return cache.get(key);
-    const poly = [[i * s, j * s], [(i + 1) * s, j * s], [(i + 1) * s, (j + 1) * s], [i * s, (j + 1) * s]];
-    const info = { i, j, poly, area: parcelArea, cx: (i + 0.5) * s, cy: (j + 0.5) * s, buildings: 0, excluded: null, seaDist: null };
+    const u0 = (i - 0.5) * s, v0 = (j - 0.5) * s; // parcel 0 is centred on the farm
+    const poly = [[u0, v0], [u0 + s, v0], [u0 + s, v0 + s], [u0, v0 + s]];
+    const info = { i, j, poly, area: parcelArea, cx: i * s, cy: j * s, buildings: 0, excluded: null, seaDist: null };
     cache.set(key, info);
+    const [wx, wz] = toW(info.cx, info.cy);
+    if (!pip(wx, wz, PATCH_POLYGON)) { info.excluded = "outside"; return info; }
     if (bounds) {
       for (const p of poly) {
         const [dx, dz] = toW(p[0], p[1]);
         const x = world.siteX + dx, z = world.siteZ + dz;
         if (x < bounds.x0 + EDGE_MARGIN_M || x > bounds.x1 - EDGE_MARGIN_M ||
-            z < bounds.z0 + EDGE_MARGIN_M || z > bounds.z1 - EDGE_MARGIN_M) { info.excluded = "edge"; return info; }
+            z < bounds.z0 + EDGE_MARGIN_M || z > bounds.z1 - EDGE_MARGIN_M) { info.excluded = "edge"; exE++; return info; }
       }
     }
     for (const b of buildings) {
       if (Math.abs(b.u - info.cx) > s / 2 + 260 || Math.abs(b.v - info.cy) > s / 2 + 260) continue;
       if (polyRectHit(poly, rectCorners(b.u, b.v, b.w, b.l, b.a))) info.buildings++;
     }
-    if (info.buildings) { info.excluded = "buildings"; return info; }
+    if (info.buildings) { info.excluded = "buildings"; exB++; return info; }
     const sd = polySeaDist(poly, sea);
     info.seaDist = sd;
-    if (sd < COAST_SETBACK_M) info.excluded = "coast";
+    if (sd < COAST_SETBACK_M) { info.excluded = "coast"; exC++; return info; }
     return info;
   };
-  // nearest fully free square block inland (west) and south of the farm
-  let best = null;
-  for (let i0 = -16; i0 <= 6; i0++) for (let j0 = -20; j0 <= 2; j0++) {
-    const cx = (i0 + N / 2) * s, cy = (j0 + N / 2) * s;
-    const [dx, dz] = toW(cx, cy);
-    if (dz < 100 || dx > -80) continue; // south of the farm and inland from the coast
-    const dist = Math.hypot(dx, dz);
-    if (dist > 1600) continue;
-    if (best && dist >= best.dist) continue;
-    let ok = true; const cells = [];
-    for (let di = 0; di < N && ok; di++) for (let dj = 0; dj < N; dj++) {
-      const c = cell(i0 + di, j0 + dj);
-      if (c.excluded) { ok = false; break; }
-      cells.push(c);
-    }
-    if (ok) best = { i0, j0, cx, cy, dx, dz, dist, cells };
-  }
-  if (!best) return null;
-  const selected = best.cells;
-  for (const c of selected) c.d = Math.hypot(c.cx - best.cx, c.cy - best.cy);
-  let total = 0, minCoast = Infinity, maxR = 0;
-  for (const c of selected) {
-    total += c.area;
-    if (c.seaDist != null) minCoast = Math.min(minCoast, c.seaDist);
-    for (const p of c.poly) maxR = Math.max(maxR, Math.hypot(p[0] - best.cx, p[1] - best.cy));
-  }
-  const central = selected.slice().sort((a, b) => a.d - b.d)[0];
-  const half = N * s / 2;
-  const [bx, bz] = toW(best.cx, best.cy);
-  const outsideU = Math.max(0, Math.abs(best.cx) - half), outsideV = Math.max(0, Math.abs(best.cy) - half);
-  const farmEdge = Math.hypot(outsideU, outsideV);
-  let exB = 0, exC = 0, exE = 0;
-  for (let i = best.i0 - 4; i < best.i0 + N + 4; i++) for (let j = best.j0 - 4; j < best.j0 + N + 4; j++) {
+  const selected = [];
+  for (let i = -PATCH_RANGE; i <= PATCH_RANGE; i++) for (let j = -PATCH_RANGE; j <= PATCH_RANGE; j++) {
     const c = cell(i, j);
-    if (c.excluded === "buildings") exB++;
-    else if (c.excluded === "coast") exC++;
-    else if (c.excluded === "edge") exE++;
+    if (c.excluded === null) selected.push(c);
   }
+  if (!selected.length) return null;
+  const c0cell = cell(0, 0);
+  const central = c0cell.excluded === null ? c0cell : selected.slice().sort((a, b) => Math.hypot(a.cx, a.cy) - Math.hypot(b.cx, b.cy))[0];
+  let total = 0, minCoast = Infinity, maxR = 0, sumU = 0, sumV = 0;
+  for (const c of selected) {
+    total += c.area; sumU += c.cx; sumV += c.cy;
+    if (c.seaDist != null) minCoast = Math.min(minCoast, c.seaDist);
+    for (const p of c.poly) maxR = Math.max(maxR, Math.hypot(p[0], p[1]));
+  }
+  const cenU = sumU / selected.length, cenV = sumV / selected.length;
+  const [bx, bz] = toW(cenU, cenV);
   return {
-    selected, central, total, centroidLocal: [best.cx, best.cy],
+    selected, central, total, centroidLocal: [cenU, cenV],
     info: {
       acres: total / SQ_M_PER_ACRE,
       targetAcres: PASTURE_ACRES,
       toleranceAcres: PASTURE_TOL_ACRES,
       areaM2: Math.round(total),
       parcels: selected.length,
-      grid: N + " × " + N,
+      grid: "irregular patch on a " + (PATCH_RANGE * 2 + 1) + " × " + (PATCH_RANGE * 2 + 1) + " parcel unit grid",
       parcelSideM: +s.toFixed(3),
       parcelAcres: parcelArea / SQ_M_PER_ACRE,
-      blockSideM: +(N * s).toFixed(2),
-      blockCentreLocal: [best.cx, best.cy],
-      blockCentreWorld: [+bx.toFixed(1), +bz.toFixed(1)],
+      blockSideM: 1126,
+      patchShape: "south-heavy irregular patch",
+      blockCentreLocal: [0, 0],
+      blockCentreWorld: [0, 0],
+      bboxCentreOffsetM: 0,
+      centreOffsetM: 0,
       centroidOffsetM: Math.hypot(bx, bz),
       centroidOffsetWorld: [+bx.toFixed(1), +bz.toFixed(1)],
       farmDistanceM: Math.round(Math.hypot(bx, bz)),
-      farmEdgeDistanceM: Math.round(farmEdge),
+      farmEdgeDistanceM: 0,
       radiusM: maxR,
       coastSetbackM: COAST_SETBACK_M,
       minCoastDistanceM: isFinite(minCoast) ? Math.round(minCoast) : null,
@@ -577,7 +555,7 @@ function selectParcels(land) {
       excludedBuildingParcelsNearby: exB,
       excludedCoastParcelsNearby: exC,
       excludedEdgeParcelsNearby: exE,
-      layout: "square block inland/south-west of the farm, away from town and coast",
+      layout: "irregular south-heavy green patch centred on the farm (farmhouse dead centre of the footprint)",
       method: "summed area of " + selected.length + " square parcels; 1 acre = 4046.8564224 m²"
     }
   };
@@ -588,7 +566,7 @@ function selectParcels(land) {
 // sand bunkers, a cart path, golf buggies and golfers, all on the green
 // uninhabited parcels of the inland/south block.
 function buildGolf(park, parcels, info, prnd, c0) {
-  const s = info.parcelSideM, bc = info.blockCentreLocal, half = (PARCEL_GRID_N - 1) / 2;
+  const s = info.parcelSideM;
   const group = new THREE.Group(); group.name = "cedwyn-golf";
   park.add(group);
   // Colours are bright and stylised (mock park) so greens, fairways, flags,
@@ -601,7 +579,6 @@ function buildGolf(park, parcels, info, prnd, c0) {
   const poleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
   const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const darkMat = new THREE.MeshBasicMaterial({ color: 0x10180f });
-  const centreOf = (di, dj) => [bc[0] + (di - half) * s, bc[1] + (dj - half) * s];
   const yTop = (u, v, r, ratio) => {
     let top = groundY(u, v);
     for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; top = Math.max(top, groundY(u + Math.cos(a) * r, v + Math.sin(a) * r * ratio)); }
@@ -644,12 +621,28 @@ function buildGolf(park, parcels, info, prnd, c0) {
     v.set(wx + lx * c + lz * sn, baseY + ly, wz - lx * sn + lz * c);
     e.set(0, heading, rotZ); q.setFromEuler(e); sc.set(sx, sy, sz); m4.compose(v, q, sc); mesh.setMatrixAt(idx, m4);
   };
-  // nine holes spread over the block
-  const HOLE_CELLS = [[0, 1], [2, 1], [4, 1], [6, 1], [6, 3], [4, 3], [2, 3], [1, 5], [3, 5]];
-  const POND_CELLS = [[2, 0], [5, 4], [6, 6]];
+  // nine holes and three ponds spread over green parcels away from the farmstead,
+  // in the southern lobe of the patch where the patch is widest
+  const cand = parcels.map(c => { const [dx, dz] = toW(c.cx, c.cy); return { cx: c.cx, cy: c.cy, dx, dz, d: Math.hypot(c.cx, c.cy) }; })
+    .filter(o => o.d > 170)
+    .sort((a, b) => (b.dz - a.dz) || (a.dx - b.dx));
+  const south = cand.filter(o => o.dz > 40);
+  const pool = south.length >= 14 ? south : cand;
+  const used = new Set();
+  const spread = n => { const out = [];
+    for (let k = 0; k < n; k++) {
+      let idx = Math.max(0, Math.min(pool.length - 1, Math.round((k + 0.5) * pool.length / n)));
+      while (used.has(idx) && idx < pool.length - 1) idx++;
+      while (used.has(idx) && idx > 0) idx--;
+      if (!used.has(idx)) { used.add(idx); out.push(pool[idx]); }
+    }
+    for (const o of pool) { if (out.length >= n) break; if (!used.has(o)) { used.add(o); out.push(o); } }
+    return out; };
+  const holeParcels = spread(9);
+  const pondParcels = spread(3);
   const holes = [];
-  for (let h = 0; h < HOLE_CELLS.length; h++) {
-    const C = centreOf(HOLE_CELLS[h][0], HOLE_CELLS[h][1]);
+  for (let h = 0; h < holeParcels.length; h++) {
+    const C = [holeParcels[h].cx, holeParcels[h].cy];
     const ang = h * 1.9 + 0.6 + (prnd() - 0.5) * 0.5;
     const gr = 16 + prnd() * 4;
     const gu = C[0] + Math.cos(ang) * 0.17 * s, gv = C[1] + Math.sin(ang) * 0.17 * s;
@@ -692,8 +685,8 @@ function buildGolf(park, parcels, info, prnd, c0) {
   group.add(poles, flags);
   // three bright blue ponds with pale sand rims
   const ponds = [];
-  for (let k = 0; k < POND_CELLS.length; k++) {
-    const C = centreOf(POND_CELLS[k][0], POND_CELLS[k][1]);
+  for (let k = 0; k < pondParcels.length; k++) {
+    const C = [pondParcels[k].cx, pondParcels[k].cy];
     const r = 22 + prnd() * 7, ratio = 0.58 + prnd() * 0.14;
     disc(C[0], C[1], r * 1.22, ratio * 1.08, 0, sandMat, 0.07);
     disc(C[0], C[1], r, ratio, 0, waterMat, 0.1);
@@ -752,8 +745,42 @@ function buildGolf(park, parcels, info, prnd, c0) {
     }
   }
   [torsos, heads, hats, bags, legs].forEach(m => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = true; group.add(m); });
+  // pine forest around the golf course: conifers on green parcels round the
+  // holes, ponds and the southern/side rim of the patch (never on a green or
+  // near the farmstead). Instanced cones and trunks, counts reported.
+  const pineSpots = [];
+  const inGreen = (u, v) => parcels.some(c => pip(u, v, c.poly));
+  const nearHole = (u, v, rr) => holes.some(h => Math.hypot(u - h.gu, v - h.gv) < rr) || ponds.some(p => Math.hypot(u - p[0], v - p[1]) < rr + 6);
+  const rim = parcels.filter(c => { const [dx, dz] = toW(c.cx, c.cy); return Math.hypot(c.cx, c.cy) > 200 && (dz > 180 || Math.abs(dx) > 330); });
+  for (let tries = 0; tries < 4000 && pineSpots.length < 120; tries++) {
+    const useRim = rim.length && prnd() < 0.45;
+    const base = useRim ? rim[(prnd() * rim.length) | 0] : (prnd() < 0.25 ? pondParcels[(prnd() * pondParcels.length) | 0] : holeParcels[(prnd() * holeParcels.length) | 0]);
+    const a = prnd() * Math.PI * 2, rr = useRim ? 8 + prnd() * 26 : 30 + prnd() * 24;
+    const u = base.cx + Math.cos(a) * rr, v = base.cy + Math.sin(a) * rr;
+    if (!inGreen(u, v)) continue;
+    if (Math.hypot(u, v) < 140) continue;
+    if (nearHole(u, v, 24)) continue;
+    if (pineSpots.some(p => Math.hypot(u - p.u, v - p.v) < 7.5)) continue;
+    pineSpots.push({ u, v, h: 11 + prnd() * 7 });
+  }
+  const NP = pineSpots.length;
+  const pineTrunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.28, 0.4, 3.2, 6), new THREE.MeshStandardMaterial({ color: 0x4a3627, roughness: 1 }), NP);
+  const pineCones = new THREE.InstancedMesh(new THREE.ConeGeometry(2.9, 1, 8, 1), new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true }), NP);
+  pineSpots.forEach((p, k) => {
+    const [dx, dz] = toW(p.u, p.v), gy = groundY(p.u, p.v);
+    e.set(0, prnd() * 6.3, 0); q.setFromEuler(e);
+    v.set(dx, gy + 1.6, dz); m4.compose(v, q, new THREE.Vector3(1, 1, 1)); pineTrunks.setMatrixAt(k, m4);
+    sc.set(1 + prnd() * 0.25, p.h, 1 + prnd() * 0.25);
+    v.set(dx, gy + 2.6 + p.h / 2, dz); m4.compose(v, q, sc); pineCones.setMatrixAt(k, m4);
+    pineCones.setColorAt(k, col.setHSL(0.31 + prnd() * 0.035, 0.42 + prnd() * 0.1, 0.16 + prnd() * 0.06));
+  });
+  pineTrunks.castShadow = pineCones.castShadow = true;
+  pineTrunks.instanceMatrix.needsUpdate = true; pineCones.instanceMatrix.needsUpdate = true; if (pineCones.instanceColor) pineCones.instanceColor.needsUpdate = true;
+  group.add(pineTrunks, pineCones);
+  const gU = holes.reduce((a, h) => a + h.gu, 0) / holes.length, gV = holes.reduce((a, h) => a + h.gv, 0) / holes.length;
   group.userData = { holes: holes.length, ponds: ponds.length, flags: holes.length, buggies: NB, golfers: gi, cartPaths: 1, bunkers: holes.length + 5,
-    cups: holes.length, puttingGreens: holes.length, fairways: holes.length, tees: holes.length, scaleNote: "mock park features are oversized so they read at 220-acre view" };
+    cups: holes.length, puttingGreens: holes.length, fairways: holes.length, tees: holes.length, pines: NP,
+    centre: [gU, gV], radiusM: 330, scaleNote: "mock park features are oversized so they read at the pasture view" };
   return { group, pondMat: waterMat, pathMat };
 }
 
@@ -956,13 +983,13 @@ function setAcreageText(info) {
   const chip = $("arg-acreage");
   if (chip) {
     chip.hidden = false;
-    chip.textContent = `Green parcels: ${info.acres.toFixed(2)} acres (target 220 ± ${info.toleranceAcres.toFixed(1)}) · ${info.parcels} square parcels (${info.grid}) · inland/south block · 0 building hits`;
-    chip.title = `Acreage calculation: ${info.parcels} square parcels of ${info.parcelSideM} m side (${info.parcelAcres.toFixed(4)} acres each) = ${info.areaM2.toLocaleString("en-GB")} m² = ${info.acres.toFixed(2)} acres (1 acre = 4046.8564224 m²). Target 220 acres, tolerance ±${info.toleranceAcres.toFixed(1)}. Block ${info.blockSideM} m square, centre ${info.farmDistanceM} m inland/south-west of the farm (nearest edge ${info.farmEdgeDistanceM} m); no mapped building hits in the block (${info.buildingClearanceM} m clearance); nearest mapped sea ${info.minCoastDistanceM} m (${info.coastSetbackM} m setback); ${info.edgeMarginM} m inside the terrain edge.`;
+    chip.textContent = `Green pasture: ${info.acres.toFixed(2)} acres · ${info.parcels} uninhabited parcels · irregular patch centred on the farm · 0 building hits`;
+    chip.title = `Acreage calculation: ${info.parcels} square parcels of ${info.parcelSideM} m side (${info.parcelAcres.toFixed(4)} acres each) = ${info.areaM2.toLocaleString("en-GB")} m² = ${info.acres.toFixed(2)} acres (1 acre = 4046.8564224 m²). The green may exceed 220 acres because the patch shape requires it. Patch bounding box centre = farm (0.0 m offset: farmhouse dead centre of the footprint); area centroid ${info.centroidOffsetM.toFixed(1)} m from the farm (${info.centroidOffsetWorld[0]} m east, ${info.centroidOffsetWorld[1]} m south); nearest mapped sea ${info.minCoastDistanceM} m (${info.coastSetbackM} m setback); ${info.edgeMarginM} m inside the terrain edge; no mapped buildings on any green parcel (${info.buildingClearanceM} m clearance).`;
   }
   const src = $("arg-src-pasture");
-  if (src) src.textContent = `computed ${info.acres.toFixed(2)} acres in ${info.parcels} square parcels on an ${info.grid} grid inland/south-west of the farm (target 220 ± ${info.toleranceAcres.toFixed(1)}; ${info.areaM2.toLocaleString("en-GB")} m² summed from the parcel areas; each parcel ${info.parcelSideM} m square, ${info.parcelAcres.toFixed(4)} acres). Block ${info.blockSideM} m square, centre ${info.farmDistanceM} m inland/south-west of the farm, ${info.farmEdgeDistanceM} m from the farm edge; 0 mapped buildings in the block (${info.buildingClearanceM} m clearance), nearest sea ${info.minCoastDistanceM} m (${info.coastSetbackM} m setback). Golf detail inside the green parcels: 9 holes, 3 ponds, flags, greens, cups, bunkers, cart path, buggies, golfers.`;
+  if (src) src.textContent = `computed ${info.acres.toFixed(2)} acres in ${info.parcels} square parcels (${info.parcelSideM} m side, ${info.parcelAcres.toFixed(4)} acres each; ${info.areaM2.toLocaleString("en-GB")} m² summed from the parcel areas) in one irregular south-heavy patch of ${info.blockSideM} m bounding box centred on the farm (farmhouse dead centre: 0.0 m offset; area centroid ${info.centroidOffsetM.toFixed(1)} m from the farm). Green may exceed 220 acres because the shape requires it. Green only on uninhabited parcels: 0 mapped buildings on any green parcel (${info.buildingClearanceM} m clearance), nearest sea ${info.minCoastDistanceM} m (${info.coastSetbackM} m setback), ${info.edgeMarginM} m inside the terrain edge. Golf detail inside the green parcels: 9 holes, 3 ponds, flags, greens, cups, bunkers, cart path, buggies, golfers, ringed by pine forest.`;
   const inline = $("arg-acreage-inline");
-  if (inline) inline.textContent = `${info.acres.toFixed(2)} acres in ${info.parcels} square parcels (target 220 ± ${info.toleranceAcres.toFixed(1)}) in an inland/south block ${info.farmDistanceM} m from the farm`;
+  if (inline) inline.textContent = `${info.acres.toFixed(2)} acres in ${info.parcels} uninhabited parcels in an irregular green patch centred on the farm`;
 }
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -1096,41 +1123,6 @@ function layoutOverlays() {
   if (op) op.style.top = railTop + "px";
 }
 
-// ---- share buttons: visible, usable on desktop and mobile ----
-function bindShare() {
-  const box = $("arg-share"); if (!box) return;
-  const url = () => location.href.split("#")[0];
-  const title = "3D World Tour Argentina · Cedwyn";
-  const status = $("arg-share-status");
-  const say = msg => { if (status) { status.textContent = msg; clearTimeout(say.t); say.t = setTimeout(() => { status.textContent = ""; }, 3200); } box.dataset.last = msg; };
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(url()); say("Link copied"); return true; }
-    catch (e) {
-      try {
-        const ta = document.createElement("textarea"); ta.value = url(); ta.setAttribute("readonly", "");
-        ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.opacity = "0"; document.body.append(ta);
-        ta.select(); ta.setSelectionRange(0, ta.value.length);
-        const ok = document.execCommand("copy"); ta.remove();
-        say(ok ? "Link copied" : "Copy failed: " + url()); return ok;
-      } catch (e2) { say("Copy failed: " + url()); return false; }
-    }
-  };
-  const open = u => window.open(u, "_blank", "noopener,noreferrer");
-  box.querySelectorAll("[data-share]").forEach(b => b.onclick = async ev => {
-    ev.preventDefault();
-    const k = b.dataset.share, u = url(), t = title;
-    if (k === "share") {
-      if (navigator.share) { try { await navigator.share({ title: t, text: t, url: u }); say("Shared"); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-      return copy();
-    }
-    if (k === "copy") return copy();
-    if (k === "x") return open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(t) + "&url=" + encodeURIComponent(u));
-    if (k === "facebook") return open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(u));
-    if (k === "whatsapp") return open("https://wa.me/?text=" + encodeURIComponent(t + " " + u));
-    if (k === "email") { location.href = "mailto:?subject=" + encodeURIComponent(t) + "&body=" + encodeURIComponent(u); say("Opening mail app"); }
-  });
-}
-
 // ---- walkthrough transport ----
 function showStop(i) {
   stop = Math.max(0, Math.min(STOPS.length - 1, i));
@@ -1182,7 +1174,16 @@ function startPlay() {
   syncTransport();
 }
 function stopPlay() { playing = false; clearInterval(playTimer); syncTransport(); }
+function bindSettings() {
+  const dlg = $("arg-settings"), btn = $("arg-settings-btn");
+  if (!dlg || !btn) return;
+  btn.onclick = () => { cancelAutoStart(); if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", ""); };
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  dlg.querySelectorAll("[data-close-settings]").forEach(b => b.onclick = () => dlg.close());
+  dlg.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { dlg.close(); const t = $(b.dataset.open); if (t) t.showModal(); });
+}
 function bindTransport() {
+  bindSettings();
   $("arg-play").onclick = () => playing ? stopPlay() : startPlay();
   $("arg-next").onclick = () => { stopPlay(); showStop(stop < 0 ? 0 : stop + 1); };
   $("arg-back").onclick = () => { stopPlay(); showStop(stop <= 0 ? 0 : stop - 1); };
@@ -1239,7 +1240,7 @@ async function boot() {
   { const night = $("night"), tl = document.querySelector(".a3d-tl"); if (night && tl && night.parentElement !== tl) tl.append(night); }
   buildPark(window.__a3dland || null);
   if (parcelInfo && world.views) {
-    // frame the whole square parcel block in the 220 acres view
+    // frame the whole green patch (centred on the farm) in the pasture view
     const r = parcelInfo.radiusM, bc = parcelInfo.blockCentreLocal || [0, 0];
     const frame = () => {
       const asp = (world.camera && world.camera.aspect) || 1.6;
@@ -1248,14 +1249,14 @@ async function boot() {
     };
     try { Object.defineProperty(world.views, "pasture", { get: frame, enumerable: true, configurable: true }); }
     catch (e) { world.views.pasture = frame(); }
-    // Golf view: close enough to read flags, holes, golfers and buggies on desktop and mobile
-    const half = (PARCEL_GRID_N - 1) / 2, gs = parcelInfo.parcelSideM;
+    // Golf view: close enough to read flags, holes, golfers, buggies and pines on desktop and mobile
+    const gc = (park.userData.golf && park.userData.golf.centre) || [0, 220];
     const frameGolf = () => {
       const asp = (world.camera && world.camera.aspect) || 1.6;
       const fov = ((world.camera && world.camera.fov) || 50) * Math.PI / 180;
-      const W = asp < 1 ? 460 : 900; // fit a closer window on portrait phones so golfers, buggies and holes read
-      const d = Math.max(520, Math.min(1700, Math.round((W / 2) / (Math.tan(fov / 2) * Math.max(0.3, asp)))));
-      const gu = bc[0] + (3 - half) * gs, gv = bc[1] + (3.5 - half) * gs;
+      const W = asp < 1 ? 620 : 1150; // fit a closer window on portrait phones so golfers, buggies and holes read
+      const d = Math.max(560, Math.min(1700, Math.round((W / 2) / (Math.tan(fov / 2) * Math.max(0.3, asp)))));
+      const gu = gc[0], gv = gc[1];
       return [[gu, Math.round(d * 0.74), gv + Math.round(d * 0.64)], [gu, 0, gv]];
     };
     try { Object.defineProperty(world.views, "golf", { get: frameGolf, enumerable: true, configurable: true }); }
@@ -1268,7 +1269,6 @@ async function boot() {
   buildSkewer();
   buildRail();
   bindTransport();
-  bindShare();
   bindJoystick();
   loop();
   window.__argSkewer = { layers, MAP_LAYERS, solveAlignment, applyPreset, peelFromLayer,
@@ -1277,7 +1277,7 @@ async function boot() {
   // Any deliberate control use before the 3 s mark cancels the auto-start.
   ["pointerdown", "keydown", "click"].forEach(ev => document.addEventListener(ev, e => {
     const t = e.target;
-    if (t && t.closest && t.closest(".a3d-bar, #arg-rail, #arg-opacity, #arg-transport, .tour-modes, #arg-share, #arg-joy, #tour-panel, .a3d-tr, #c")) cancelAutoStart();
+    if (t && t.closest && t.closest("#arg-settings, #arg-settings-btn, #arg-rail, #arg-opacity, #arg-transport, .tour-modes, #arg-joy, #tour-panel, #c")) cancelAutoStart();
   }, { capture: true, passive: true }));
   window.__argPasture = parcelInfo ? {
     mode: "parcels", targetAcres: PASTURE_ACRES, toleranceAcres: PASTURE_TOL_ACRES,
