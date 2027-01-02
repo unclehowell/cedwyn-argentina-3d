@@ -1110,6 +1110,13 @@ function buildLivestock() {
 
 // ---- overlays: year sits below the header chips, never over the acreage line ----
 function layoutOverlays() {
+  // Fit the 3D stage under the family header so the bottom transport bar and
+  // the whole scene stay inside the viewport (no controls below the fold).
+  const stageEl = document.querySelector(".a3d-stage"), hdrEl = document.querySelector(".ghf-v2");
+  if (stageEl && hdrEl) {
+    const hh = Math.round(hdrEl.getBoundingClientRect().height || 0);
+    if (hh > 0 && hh < 400) stageEl.style.height = Math.max(380, Math.round(window.innerHeight - hh)) + "px";
+  }
   const tl = document.querySelector(".a3d-tl"), year = $("arg-year"), rail = $("arg-rail"), op = $("arg-opacity");
   if (!tl || !year) return;
   const host = year.offsetParent || document.querySelector(".a3d-stage") || document.body;
@@ -1264,6 +1271,7 @@ async function boot() {
     catch (e) { world.views.golf = frameGolf(); }
   }
   layoutOverlays();
+  setTimeout(layoutOverlays, 800); // after the family header finishes rendering
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => layoutOverlays()); ro.observe(document.querySelector(".a3d-tl")); }
   addEventListener("resize", layoutOverlays); addEventListener("orientationchange", layoutOverlays);
   park.add(buildLivestock());
