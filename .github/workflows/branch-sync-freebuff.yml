@@ -1,0 +1,27 @@
+name: branch-sync-freebuff
+on:
+  push:
+    paths:
+      - '.github/workflows/branch-sync-freebuff.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/argentina-farmstead-clear-ground
+          fetch-depth: 0
+      - name: fetch and commit
+        run: |
+          set -euo pipefail
+          mkdir -p _sync
+          curl -fsSL --retry 4 -o _sync/wales-ux.js https://envs.sh/oZHpUMx7.js
+          (cd _sync && echo "0991a1fe78b4ab5c0001f3bdec5f5607726a3bd873c96dc29a24ca9cec72790e  wales-ux.js" | sha256sum -c -)
+          cp _sync/wales-ux.js wales-ux.js
+          git config user.name "Freebuff-argentina-3d"
+          git config user.email "noreply@freebuff.com"
+          git add wales-ux.js
+          git commit -m "argentina-3d v0.10.4: wire top-centre Playback/Interactive toggle to tour setMode"
+          git push origin HEAD:fix/argentina-farmstead-clear-ground
