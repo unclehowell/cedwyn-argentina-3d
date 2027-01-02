@@ -1,0 +1,43 @@
+name: branch-sync-freebuff
+on:
+  push:
+    paths:
+      - '.github/workflows/branch-sync-freebuff.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/argentina-farmstead-clear-ground
+          fetch-depth: 0
+      - name: fetch and commit
+        run: |
+          set -euo pipefail
+          mkdir -p _sync/worker
+          curl -fsSL --retry 4 -o _sync/index.html https://envs.sh/EeXYaABz.html
+          curl -fsSL --retry 4 -o _sync/wales-ux.js https://envs.sh/xk9XoBbT.js
+          curl -fsSL --retry 4 -o _sync/wales-ux.css https://envs.sh/uq56LALb.css
+          curl -fsSL --retry 4 -o _sync/sw.js https://envs.sh/smffxUSQ.js
+          curl -fsSL --retry 4 -o _sync/VERSION https://envs.sh/pCAnz5vX.txt
+          curl -fsSL --retry 4 -o _sync/CHANGELOG.md https://envs.sh/w2wbX0zZ.md
+          curl -fsSL --retry 4 -o _sync/README.md https://envs.sh/yG328hq5.md
+          curl -fsSL --retry 4 -o _sync/agent.md https://envs.sh/FFeFoQA0.md
+          curl -fsSL --retry 4 -o _sync/worker/bfe-argentina-3d.js https://envs.sh/PDfz4anh.js
+          (cd _sync && echo "e1c8a4125a621652928e0ac14c8362df3704da70dc6c89b118cad4ab852b3467  index.html" | sha256sum -c - && echo "ff33933ff960f89fdc81b352dd51414dd39467485147af38f4893e569dd5e9c8  wales-ux.js" | sha256sum -c - && echo "89f2019e9e35e98a257321ab917cbb94dfdef08b4d5efed5cdf81e3fdfd59e40  wales-ux.css" | sha256sum -c - && echo "db5669922dc64c4e96090bfc3cbfffec406c2114dec5909997f0a110e30dd2df  sw.js" | sha256sum -c - && echo "6eafd380abd9d595d14a28e9e491552b469fc1cccdeef02e8a3fdc2a2b18afa7  VERSION" | sha256sum -c - && echo "588e6155d2cdd2ba3d538b0b2b9c82b171bb23d11f19b35bd9cb15eaae747505  CHANGELOG.md" | sha256sum -c - && echo "74f56a4eacbec024b24b05ba99fa02ee10ea33f548e16b8a67303fdba3c50142  README.md" | sha256sum -c - && echo "47f8979e0bd849d4d15a14ef5d92e4851d49d7c560725c15e10de424a38943cd  agent.md" | sha256sum -c - && echo "7685aeb7033f721a4078cd853cc2b76174384f65d63b2deefde4b4c467d3ebf0  worker/bfe-argentina-3d.js" | sha256sum -c -)
+          cp _sync/index.html index.html
+          cp _sync/wales-ux.js wales-ux.js
+          cp _sync/wales-ux.css wales-ux.css
+          cp _sync/sw.js sw.js
+          cp _sync/VERSION VERSION
+          cp _sync/CHANGELOG.md CHANGELOG.md
+          cp _sync/README.md README.md
+          cp _sync/agent.md agent.md
+          cp _sync/worker/bfe-argentina-3d.js worker/bfe-argentina-3d.js
+          git config user.name "Freebuff-argentina-3d"
+          git config user.email "noreply@freebuff.com"
+          git add index.html wales-ux.js wales-ux.css sw.js VERSION CHANGELOG.md README.md agent.md worker/bfe-argentina-3d.js
+          git commit -m "argentina-3d v0.10.4: clean scene controls - Playback/Interactive toggle and Settings modal top-centre, lower player bar, no scene overlays"
+          git push origin HEAD:fix/argentina-farmstead-clear-ground
