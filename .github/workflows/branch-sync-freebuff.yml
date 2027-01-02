@@ -1,0 +1,25 @@
+name: branch-sync-freebuff
+on:
+  push:
+    paths:
+      - '.github/workflows/branch-sync-freebuff.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/argentina-farmstead-clear-ground
+          fetch-depth: 0
+      - name: fetch and commit
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 -o argentina-3d.js https://envs.sh/6KyRdr1v.js
+          echo "26fc742fffe7e62fa2445e8a9273f5d7e28052546c001e0788ab6eba145dcd6a  argentina-3d.js" | sha256sum -c -
+          git config user.name "Freebuff-argentina-3d"
+          git config user.email "noreply@freebuff.com"
+          git add argentina-3d.js
+          git commit -m "argentina-3d v0.10.3 fix: choosing a view stops guided playback and the auto-start before moving the camera"
+          git push origin HEAD:fix/argentina-farmstead-clear-ground
