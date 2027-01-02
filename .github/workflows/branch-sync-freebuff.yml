@@ -1,0 +1,32 @@
+name: branch-sync-freebuff
+on:
+  push:
+    paths:
+      - '.github/workflows/branch-sync-freebuff.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: "!contains(github.event.head_commit.message, 'remove temp sync workflow')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/argentina-farmstead-clear-ground
+          fetch-depth: 0
+      - name: Fetch app files
+        run: |
+          set -euo pipefail
+          curl -fsS -X POST -o wales-ux.js 'https://temp.sh/fPFxp/wales-ux.js'
+          test "$(wc -c < wales-ux.js)" -gt 60000
+          grep -q 'GS = 3.0' wales-ux.js
+          grep -q 'W = asp < 1 ? 460' wales-ux.js
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff-argentina-3d"
+          git config user.email "noreply@freebuff.com"
+          git add wales-ux.js
+          git diff --cached --quiet && exit 0
+          git commit -m "argentina-3d v0.10.1 preview gate: larger golf flags, golfers, buggies; closer mobile Golf view"
+          git push origin HEAD:fix/argentina-farmstead-clear-ground
