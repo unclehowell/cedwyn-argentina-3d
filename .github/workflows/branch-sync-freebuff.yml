@@ -1,0 +1,40 @@
+name: branch-sync-freebuff
+on:
+  push:
+    paths:
+      - '.github/workflows/branch-sync-freebuff.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: "!contains(github.event.head_commit.message, 'remove temp sync workflow')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/argentina-farmstead-clear-ground
+          fetch-depth: 0
+      - name: Fetch app files
+        run: |
+          set -euo pipefail
+          curl -fsS -X POST -o wales-ux.js 'https://temp.sh/lKJcf/wales-ux.js'
+          curl -fsS -X POST -o wales-ux.css 'https://temp.sh/idiXV/wales-ux.css'
+          curl -fsS -X POST -o index.html 'https://temp.sh/qEXds/index.html'
+          curl -fsS -X POST -o sw.js 'https://temp.sh/viIcW/sw.js'
+          curl -fsS -X POST -o worker/bfe-argentina-3d.js 'https://temp.sh/HRvnZ/bfe-argentina-3d.js'
+          curl -fsS -X POST -o CHANGELOG.md 'https://temp.sh/UHCij/CHANGELOG.md'
+          curl -fsS -X POST -o README.md 'https://temp.sh/Zenow/README.md'
+          curl -fsS -X POST -o agent.md 'https://temp.sh/DLqJI/agent.md'
+          curl -fsS -X POST -o argentina-3d.js 'https://temp.sh/vXTuS/argentina-3d.js'
+          test "$(wc -c < wales-ux.js)" -gt 60000
+          test "$(wc -c < index.html)" -gt 19000
+          test "$(wc -c < argentina-3d.js)" -gt 30000
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Freebuff-argentina-3d"
+          git config user.email "noreply@freebuff.com"
+          git add wales-ux.js wales-ux.css index.html sw.js worker/bfe-argentina-3d.js CHANGELOG.md README.md agent.md argentina-3d.js
+          git diff --cached --quiet && exit 0
+          git commit -m "argentina-3d v0.10.1 preview gate fix: maps off by default, white Great House, distinct golf, share buttons, glass panels, docs"
+          git push origin HEAD:fix/argentina-farmstead-clear-ground
