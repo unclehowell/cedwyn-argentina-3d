@@ -1,4 +1,11 @@
-// Argentina 3D v0.10.1 — Wales UX + 2027–2037 Cedwyn Park mock walkthrough.
+// Argentina 3D v0.10.1 (preview 0.10.1c) — Wales UX + 2027–2037 Cedwyn Park mock walkthrough.
+// v0.10.1c owner gate (2 Jan 2027, same PR #24): map layers never cover the
+// farm, square parcels or golf — they stay off on load and after the walkthrough,
+// and a chosen rail level shows alone at 45% by default. Golf detail is
+// oversized and brightly coloured so holes, flags, greens, ponds, golfers and
+// buggies read at desktop and mobile sizes. Share buttons are visible and
+// usable. Fresh white Great House render, no year/acreage overlap, header/
+// footer/theme gate and 220.00 acres in 64 square parcels stay as before.
 // v0.10.1 (1 Jan 2027, owner feedback): 220 acres of green pasture drawn as
 // square parcels on an 8 × 8 grid (64 × 3.4375 acres = 220.00 acres, target
 // 220 ± 2.0) in one compact block on open steppe inland/south-west of the
@@ -58,6 +65,10 @@ const MAP_LAYERS = [
     house: [0.5, 0.5], pin: { at: [0.5, 0.24], world: [0, -260] } }
 ];
 const LAYER_Y = { "base-green": 110, "historic-slot": 165, "park-plan-2037": 220, "aerial": 275 };
+// Owner gate v0.10.1c: a map layer must never cover the farm, the parcels or
+// the golf. Maps stay off on load and after the walkthrough; a chosen rail
+// level is shown alone at 45% by default, and the slider can change it.
+const MAP_PEEL_OPACITY = 0.45;
 
 let world = null, tour = null;
 let stop = -1, playing = false, playTimer = 0, yearTimer = 0;
@@ -143,9 +154,11 @@ function buildSkewer() {
     mesh.position.set(a.ox, LAYER_Y[layer.id] || 110, a.oz);
     mesh.rotation.y = a.rot; mesh.renderOrder = 30;
     mesh.name = "map-" + layer.id;
+    mesh.visible = false; mat.opacity = 0; // owner gate v0.10.1c: maps off by default
     skewer.add(mesh);
     return { ...layer, mesh, mat, alignment: a };
   });
+  skewer.visible = false; // maps (and their poles) stay off until a rail level is chosen
   world.scene.add(skewer);
 }
 
@@ -154,23 +167,23 @@ function aerialCamera() {
   world.controls.target.set(world.siteX, world.siteY + 120, world.siteZ);
   world.controls.update();
 }
-function applyPreset() { // N maps, every layer opacity 1, aerial on top, aerial view
+function applyPreset() { // clean 3D view: map layers off, so nothing covers farm, parcels or golf
   stopPlay();
-  if (skewer) skewer.visible = true;
-  layers.forEach(l => { l.mat.opacity = 1; l.mesh.visible = true; });
+  if (skewer) skewer.visible = false;
+  layers.forEach(l => { l.mat.opacity = 0; l.mesh.visible = false; });
   selectedLayer = null; syncRail();
   if (tour.state.mode !== "street") aerialCamera();
 }
-// Rail tap N (1-based, skewer order bottom→top, aerial highest/top):
-// maps < N opacity 0 (hidden), maps N and higher opacity 1. Not a solo —
-// every level from N up stays on the skewer, aerial on top.
+// Rail tap N: show only that chosen map level, alone, at 45% opacity over the
+// 3D view so the farm, square parcels and golf stay visible. The slider sets
+// its opacity. No map is ever shown by default.
 function peelFromLayer(id) {
   const n = layers.findIndex(l => l.id === id); // 0-based; rail number is n+1
   if (n < 0) return;
   if (skewer) skewer.visible = true;
   layers.forEach((l, i) => {
-    l.mat.opacity = i < n ? 0 : 1;
-    l.mesh.visible = i >= n;
+    l.mat.opacity = i === n ? MAP_PEEL_OPACITY : 0;
+    l.mesh.visible = i === n;
   });
   selectedLayer = id; syncRail();
   if (tour.state.mode !== "street") aerialCamera();
@@ -198,15 +211,15 @@ function buildRail() {
   rail.innerHTML = "";
   const preset = document.createElement("button");
   preset.type = "button"; preset.className = "rail-btn";
-  preset.textContent = "Preset · " + MAP_LAYERS.length + " maps";
-  preset.title = "Every map layer at opacity 1, aerial on top, aerial view";
+  preset.textContent = "Clean 3D view · maps off";
+  preset.title = "Hide all map layers so the farm, square parcels and golf are fully visible";
   preset.onclick = applyPreset; rail.append(preset);
   chrono.forEach((layer, i) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "rail-btn"; b.dataset.layer = layer.id;
-    b.setAttribute("aria-pressed", "true"); // preset: all opacity 1
-    b.innerHTML = (i + 1) + " · " + layer.label + ' <span class="op">· 100%</span>';
-    b.title = "Peel maps below " + (i + 1) + " to opacity 0; " + (i + 1) + " and higher opacity 1, aerial on top (not a solo). Slider then sets this level's opacity.";
+    b.setAttribute("aria-pressed", "false"); // maps off by default
+    b.innerHTML = (i + 1) + " · " + layer.label + ' <span class="op">· 0%</span>';
+    b.title = "Show only this map level over the 3D view at 45% opacity (slider adjusts). It never covers the farm, parcels or golf by default.";
     b.onclick = () => peelFromLayer(layer.id);
     rail.append(b);
   });
@@ -570,21 +583,32 @@ function buildGolf(park, parcels, info, prnd, c0) {
   const s = info.parcelSideM, bc = info.blockCentreLocal, half = (PARCEL_GRID_N - 1) / 2;
   const group = new THREE.Group(); group.name = "cedwyn-golf";
   park.add(group);
-  const waterMat = new THREE.MeshStandardMaterial({ color: 0x2e6b8a, roughness: 0.22, metalness: 0.05, transparent: true, opacity: 0.94, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
-  const greenMat = new THREE.MeshStandardMaterial({ color: 0x69b24e, roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 });
-  const fairMat = new THREE.MeshStandardMaterial({ color: 0x86c464, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 });
-  const sandMat = new THREE.MeshStandardMaterial({ color: 0xe8d9ab, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 });
-  const pathMat = new THREE.MeshStandardMaterial({ color: 0xd8c9a3, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
-  const poleMat = new THREE.MeshStandardMaterial({ color: 0xf4f4f4, roughness: 0.5 });
-  const darkMat = new THREE.MeshBasicMaterial({ color: 0x18251a });
+  // Colours are bright and stylised (mock park) so greens, fairways, flags,
+  // holes, golfers, buggies and ponds read clearly at desktop and mobile sizes.
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0x2e7fb0, roughness: 0.2, metalness: 0.05, transparent: true, opacity: 0.94, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
+  const greenMat = new THREE.MeshStandardMaterial({ color: 0x3fae22, roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 });
+  const fairMat = new THREE.MeshStandardMaterial({ color: 0x4f9e34, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 });
+  const sandMat = new THREE.MeshStandardMaterial({ color: 0xf5e6b5, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 });
+  const pathMat = new THREE.MeshStandardMaterial({ color: 0xf0e2c0, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
+  const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const darkMat = new THREE.MeshBasicMaterial({ color: 0x10180f });
   const centreOf = (di, dj) => [bc[0] + (di - half) * s, bc[1] + (dj - half) * s];
   const yTop = (u, v, r, ratio) => {
     let top = groundY(u, v);
     for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; top = Math.max(top, groundY(u + Math.cos(a) * r, v + Math.sin(a) * r * ratio)); }
     return top;
   };
+  function flatDisc(u, v, r0, r1, mat, lift) {
+    const g = r0 > 0 ? new THREE.RingGeometry(r0, r1, 36) : new THREE.CircleGeometry(r1, 36);
+    g.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(g, mat);
+    const [dx, dz] = toW(u, v);
+    m.position.set(dx, yTop(u, v, r1, 1) + lift, dz); m.renderOrder = 6;
+    group.add(m); return m;
+  }
   function disc(u, v, r, ratio, rot, mat, lift) {
-    const g = new THREE.CircleGeometry(1, 28); g.rotateX(-Math.PI / 2);
+    const g = new THREE.CircleGeometry(1, 32); g.rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(g, mat);
     const [dx, dz] = toW(u, v);
     m.position.set(dx, yTop(u, v, r, ratio) + lift, dz); m.scale.set(r, 1, r * ratio); m.rotation.y = ROT + rot; m.renderOrder = 6;
@@ -619,15 +643,17 @@ function buildGolf(park, parcels, info, prnd, c0) {
   for (let h = 0; h < HOLE_CELLS.length; h++) {
     const C = centreOf(HOLE_CELLS[h][0], HOLE_CELLS[h][1]);
     const ang = h * 1.9 + 0.6 + (prnd() - 0.5) * 0.5;
-    const gr = 13 + prnd() * 4;
+    const gr = 16 + prnd() * 4;
     const gu = C[0] + Math.cos(ang) * 0.17 * s, gv = C[1] + Math.sin(ang) * 0.17 * s;
     const tu = C[0] - Math.cos(ang) * 0.30 * s, tv = C[1] - Math.sin(ang) * 0.30 * s;
-    const greenTop = yTop(gu, gv, gr, 1);
+    const greenTop = yTop(gu, gv, gr + 1.0, 1);
+    flatDisc(gu, gv, gr, gr + 1.2, whiteMat, 0.075); // thin white fringe ring marks the putting green
     disc(gu, gv, gr, 1, ang, greenMat, 0.09); // putting green
-    disc(gu + 0.8, gv + 0.4, 0.55, 1, 0, darkMat, 0.11); // cup
+    disc(gu + 0.8, gv + 0.4, 1.7, 1, 0, darkMat, 0.12); // cup (hole)
+    flatDisc(gu + 0.8, gv + 0.4, 1.9, 3.0, whiteMat, 0.13); // white ring round the hole
     const ba = ang + Math.PI / 2;
-    disc(gu + Math.cos(ba) * gr * 1.22, gv + Math.sin(ba) * gr * 1.22, 6.8, 1.0, ba, sandMat, 0.08); // bunker
-    if (h % 2 === 0) disc(gu - Math.cos(ba) * gr * 1.18, gv - Math.sin(ba) * gr * 1.18, 5.0, 1.0, ba + 0.5, sandMat, 0.08);
+    disc(gu + Math.cos(ba) * gr * 1.10, gv + Math.sin(ba) * gr * 1.10, 7.6, 1.0, ba, sandMat, 0.08); // bunker
+    if (h % 2 === 0) disc(gu - Math.cos(ba) * gr * 1.08, gv - Math.sin(ba) * gr * 1.08, 5.8, 1.0, ba + 0.5, sandMat, 0.08);
     const mid = [(tu + gu) / 2, (tv + gv) / 2], bow = (prnd() - 0.5) * 16;
     const ctrl = [mid[0] - Math.sin(ang) * bow, mid[1] + Math.cos(ang) * bow];
     const pts = [];
@@ -635,82 +661,91 @@ function buildGolf(park, parcels, info, prnd, c0) {
       const t = k / 14, a2 = (1 - t) * (1 - t), b2 = 2 * (1 - t) * t, c2 = t * t;
       pts.push([a2 * tu + b2 * ctrl[0] + c2 * gu, a2 * tv + b2 * ctrl[1] + c2 * gv]);
     }
-    ribbon(pts, 12 + prnd() * 4, fairMat);
-    disc(tu, tv, 3.2, 1.5, ang, fairMat, 0.08); // tee
+    ribbon(pts, 15 + prnd() * 5, fairMat);
+    disc(tu, tv, 4.6, 1.45, ang, greenMat, 0.08); // tee
     holes.push({ gu, gv, tu, tv, gr, greenTop, ang });
   }
-  // flag poles and coloured flags at each cup
-  const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.26, 12.0, 6), poleMat, holes.length);
+  // tall flag poles and big coloured flags at each cup
+  const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.42, 0.52, 22.0, 8), poleMat, holes.length);
   const flagGeo = new THREE.BufferGeometry();
-  flagGeo.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0, 3.0, 0, 6.0, 1.5, 0], 3));
+  flagGeo.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0, 6.4, 0, 12.8, 3.2, 0], 3));
   flagGeo.setIndex([0, 1, 2]); flagGeo.computeVertexNormals();
-  const flags = new THREE.InstancedMesh(flagGeo, new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide }), holes.length);
-  const flagCols = [0xd93b3b, 0xf2c230, 0x2f7fd1, 0xffffff, 0xe86a2c];
+  const flags = new THREE.InstancedMesh(flagGeo, new THREE.MeshStandardMaterial({ roughness: 0.75, side: THREE.DoubleSide, emissive: 0x111111 }), holes.length);
+  const flagCols = [0xd81e1e, 0xf0b400, 0x1565d8, 0xffffff, 0xe85a10];
   holes.forEach((h, k) => {
     const [dx, dz] = toW(h.gu + 0.8, h.gv + 0.4), baseY = h.greenTop + 0.11;
     e.set(0, ROT + h.ang, 0); q.setFromEuler(e); sc.set(1, 1, 1);
-    v.set(dx, baseY + 6.0, dz); m4.compose(v, q, sc); poles.setMatrixAt(k, m4);
-    e.set(0, ROT + h.ang + 1.2, 0); q.setFromEuler(e); v.set(dx, baseY + 9.7, dz); m4.compose(v, q, sc); flags.setMatrixAt(k, m4);
+    v.set(dx, baseY + 11.0, dz); m4.compose(v, q, sc); poles.setMatrixAt(k, m4);
+    e.set(0, ROT + h.ang + 1.2, 0); q.setFromEuler(e); v.set(dx, baseY + 15.6, dz); m4.compose(v, q, sc); flags.setMatrixAt(k, m4);
     flags.setColorAt(k, col.setHex(flagCols[k % flagCols.length]));
   });
   poles.castShadow = flags.castShadow = true;
   poles.instanceMatrix.needsUpdate = true; flags.instanceMatrix.needsUpdate = true; if (flags.instanceColor) flags.instanceColor.needsUpdate = true;
   group.add(poles, flags);
-  // three ponds with sand rims
+  // three bright blue ponds with pale sand rims
   const ponds = [];
   for (let k = 0; k < POND_CELLS.length; k++) {
     const C = centreOf(POND_CELLS[k][0], POND_CELLS[k][1]);
-    const r = 17 + prnd() * 7, ratio = 0.58 + prnd() * 0.14;
-    disc(C[0], C[1], r * 1.24, ratio * 1.08, 0, sandMat, 0.07);
+    const r = 22 + prnd() * 7, ratio = 0.58 + prnd() * 0.14;
+    disc(C[0], C[1], r * 1.22, ratio * 1.08, 0, sandMat, 0.07);
     disc(C[0], C[1], r, ratio, 0, waterMat, 0.1);
+    flatDisc(C[0], C[1], r * 0.99, r * 1.04, whiteMat, 0.11); // white waterline ring
     ponds.push(C);
   }
   // cart path through the holes
   const curve = new THREE.CatmullRomCurve3(holes.map(h => new THREE.Vector3(h.gu, 0, h.gv)), false, "catmullrom", 0.35);
-  ribbon(curve.getPoints(240).map(p => [p.x, p.z]), 3.2, pathMat);
-  // golf buggies along the path
-  const NB = 8;
-  const bodies = new THREE.InstancedMesh(new THREE.BoxGeometry(2.8, 1.1, 5.0), new THREE.MeshStandardMaterial({ roughness: 0.65 }), NB);
-  const roofs = new THREE.InstancedMesh(new THREE.BoxGeometry(3.0, 0.22, 4.1), new THREE.MeshStandardMaterial({ color: 0x2f4a3a, roughness: 0.8 }), NB);
-  const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 2.3, 0.16), new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: 0.7 }), NB * 4);
-  const wheels = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.65, 0.65, 0.46, 10), new THREE.MeshStandardMaterial({ color: 0x1d1f21, roughness: 0.9 }), NB * 4);
-  const cartCols = [0xffffff, 0xf2efe6, 0xd5e9f3, 0xf4e5c2];
+  ribbon(curve.getPoints(240).map(p => [p.x, p.z]), 4.6, pathMat);
+  // oversized golf buggies along the path (clear at 220-acre view)
+  const NB = 8, BS = 2.2;
+  const bodies = new THREE.InstancedMesh(new THREE.BoxGeometry(2.8 * BS, 1.1 * BS, 5.0 * BS), new THREE.MeshStandardMaterial({ roughness: 0.55 }), NB);
+  const roofs = new THREE.InstancedMesh(new THREE.BoxGeometry(3.1 * BS, 0.24 * BS, 4.2 * BS), new THREE.MeshStandardMaterial({ color: 0x1f3329, roughness: 0.8 }), NB);
+  const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16 * BS, 2.3 * BS, 0.16 * BS), new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.7 }), NB * 4);
+  const wheels = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.65 * BS, 0.65 * BS, 0.46 * BS, 12), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.9 }), NB * 4);
+  const cartCols = [0xffffff, 0xd81e1e, 0x1f6fe0, 0xf0b400];
   for (let k = 0; k < NB; k++) {
     const t = 0.06 + k * 0.115, p = curve.getPoint(t), tan = curve.getTangent(t);
     const [dx, dz] = toW(p.x, p.z), heading = ROT + Math.atan2(tan.x, tan.z), baseY = groundY(p.x, p.z) + 0.06;
-    setPart(bodies, k, dx, dz, baseY, heading, 0, 1.5, 0); bodies.setColorAt(k, col.setHex(cartCols[k % cartCols.length]));
-    setPart(roofs, k, dx, dz, baseY, heading, 0, 4.25, -0.06);
+    setPart(bodies, k, dx, dz, baseY, heading, 0, 1.5 * BS, 0); bodies.setColorAt(k, col.setHex(cartCols[k % cartCols.length]));
+    setPart(roofs, k, dx, dz, baseY, heading, 0, 4.25 * BS, -0.06 * BS);
     [[1.4, 1.45], [-1.4, 1.45], [1.4, -1.55], [-1.4, -1.55]].forEach(([px, pz], j) => {
-      setPart(posts, k * 4 + j, dx, dz, baseY, heading, px, 3.12, pz + 0.6);
-      setPart(wheels, k * 4 + j, dx, dz, baseY, heading, px * 1.05, 0.68, pz, Math.PI / 2);
+      setPart(posts, k * 4 + j, dx, dz, baseY, heading, px * BS, 3.12 * BS, (pz + 0.6) * BS);
+      setPart(wheels, k * 4 + j, dx, dz, baseY, heading, px * 1.05 * BS, 0.68 * BS, pz * BS, Math.PI / 2);
     });
   }
   bodies.castShadow = roofs.castShadow = true;
   [bodies, roofs, posts, wheels].forEach(m => { m.instanceMatrix.needsUpdate = true; group.add(m); });
   if (bodies.instanceColor) bodies.instanceColor.needsUpdate = true;
-  // golfers around the greens
-  const NG = 26;
-  const torsos = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1, 1.7, 0.68), new THREE.MeshStandardMaterial({ roughness: 0.9 }), NG);
-  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.4, 8, 6), new THREE.MeshStandardMaterial({ roughness: 0.9 }), NG);
-  const legs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.15, 0.19, 2.4, 6), new THREE.MeshStandardMaterial({ roughness: 0.9 }), NG * 2);
-  const shirts = [0xd94f4f, 0x3b6fb5, 0xf2f2f2, 0xe8c24a, 0x3d8a5a, 0xe07a3f], skins = [0xe8c39e, 0xc98f66, 0x8a5a3a, 0xf0d3b5], trousers = [0x2b3440, 0x4a4036, 0x2d3b2f, 0x565b63];
+  // oversized golfers around the greens: bright shirts, white caps and golf bags
+  const NG = 26, GS = 2.2;
+  const torsos = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1 * GS, 1.7 * GS, 0.68 * GS), new THREE.MeshStandardMaterial({ roughness: 0.85 }), NG);
+  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.4 * GS, 10, 8), new THREE.MeshStandardMaterial({ roughness: 0.9 }), NG);
+  const hats = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.84 * GS, 0.84 * GS, 0.14 * GS, 12), new THREE.MeshStandardMaterial({ roughness: 0.7 }), NG);
+  const bags = new THREE.InstancedMesh(new THREE.BoxGeometry(0.6 * GS, 2.3 * GS, 0.5 * GS), new THREE.MeshStandardMaterial({ roughness: 0.8 }), NG);
+  const legs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.15 * GS, 0.19 * GS, 2.4 * GS, 6), new THREE.MeshStandardMaterial({ roughness: 0.9 }), NG * 2);
+  const shirts = [0xd81e1e, 0x1565d8, 0xffffff, 0xf0b400, 0x128a45, 0xe85a10, 0xb01f7a];
+  const skins = [0xe8c39e, 0xc98f66, 0x8a5a3a, 0xf0d3b5];
+  const trousers = [0x222a35, 0x4a4036, 0x2d3b2f, 0x565b63];
+  const bagCols = [0xffffff, 0xd81e1e, 0xf0b400, 0x1565d8];
   let gi = 0;
   for (let k = 0; k < holes.length; k++) {
     const h = holes[k], per = k < 8 ? 3 : 2;
     for (let j = 0; j < per && gi < NG; j++, gi++) {
-      const a = prnd() * Math.PI * 2, rad = 2.5 + prnd() * 6.5;
+      const a = prnd() * Math.PI * 2, rad = 5.0 + prnd() * 8.5;
       const u = h.gu + Math.cos(a) * rad, vv = h.gv + Math.sin(a) * rad;
       const [dx, dz] = toW(u, vv), baseY = yTop(u, vv, 0.5, 1) + 0.06, heading = prnd() * Math.PI * 2;
-      setPart(torsos, gi, dx, dz, baseY, heading, 0, 3.25, 0); torsos.setColorAt(gi, col.setHex(shirts[(prnd() * shirts.length) | 0]));
-      setPart(heads, gi, dx, dz, baseY, heading, 0, 4.5, 0); heads.setColorAt(gi, col.setHex(skins[(prnd() * skins.length) | 0]));
+      setPart(torsos, gi, dx, dz, baseY, heading, 0, 3.25 * GS, 0); torsos.setColorAt(gi, col.setHex(shirts[(prnd() * shirts.length) | 0]));
+      setPart(heads, gi, dx, dz, baseY, heading, 0, 4.5 * GS, 0); heads.setColorAt(gi, col.setHex(skins[(prnd() * skins.length) | 0]));
+      setPart(hats, gi, dx, dz, baseY, heading, 0, 5.02 * GS, 0); hats.setColorAt(gi, col.setHex(gi % 5 === 0 ? 0xe02424 : 0xffffff));
+      setPart(bags, gi, dx, dz, baseY, heading, -1.05 * GS, 2.85 * GS, -0.35 * GS, 0.12); bags.setColorAt(gi, col.setHex(bagCols[(prnd() * bagCols.length) | 0]));
       for (const sg of [-1, 1]) {
         const li = gi * 2 + (sg > 0 ? 1 : 0);
-        setPart(legs, li, dx, dz, baseY, heading, sg * 0.3, 1.22, 0); legs.setColorAt(li, col.setHex(trousers[(prnd() * trousers.length) | 0]));
+        setPart(legs, li, dx, dz, baseY, heading, sg * 0.3 * GS, 1.22 * GS, 0); legs.setColorAt(li, col.setHex(trousers[(prnd() * trousers.length) | 0]));
       }
     }
   }
-  [torsos, heads, legs].forEach(m => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = true; group.add(m); });
-  group.userData = { holes: holes.length, ponds: ponds.length, flags: holes.length, buggies: NB, golfers: gi, cartPaths: 1, bunkers: holes.length + 5 };
+  [torsos, heads, hats, bags, legs].forEach(m => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = true; group.add(m); });
+  group.userData = { holes: holes.length, ponds: ponds.length, flags: holes.length, buggies: NB, golfers: gi, cartPaths: 1, bunkers: holes.length + 5,
+    cups: holes.length, puttingGreens: holes.length, fairways: holes.length, tees: holes.length, scaleNote: "mock park features are oversized so they read at 220-acre view" };
   return { group, pondMat: waterMat, pathMat };
 }
 
@@ -1053,6 +1088,41 @@ function layoutOverlays() {
   if (op) op.style.top = railTop + "px";
 }
 
+// ---- share buttons: visible, usable on desktop and mobile ----
+function bindShare() {
+  const box = $("arg-share"); if (!box) return;
+  const url = () => location.href.split("#")[0];
+  const title = "3D World Tour Argentina · Cedwyn";
+  const status = $("arg-share-status");
+  const say = msg => { if (status) { status.textContent = msg; clearTimeout(say.t); say.t = setTimeout(() => { status.textContent = ""; }, 3200); } box.dataset.last = msg; };
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(url()); say("Link copied"); return true; }
+    catch (e) {
+      try {
+        const ta = document.createElement("textarea"); ta.value = url(); ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.opacity = "0"; document.body.append(ta);
+        ta.select(); ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand("copy"); ta.remove();
+        say(ok ? "Link copied" : "Copy failed: " + url()); return ok;
+      } catch (e2) { say("Copy failed: " + url()); return false; }
+    }
+  };
+  const open = u => window.open(u, "_blank", "noopener,noreferrer");
+  box.querySelectorAll("[data-share]").forEach(b => b.onclick = async ev => {
+    ev.preventDefault();
+    const k = b.dataset.share, u = url(), t = title;
+    if (k === "share") {
+      if (navigator.share) { try { await navigator.share({ title: t, text: t, url: u }); say("Shared"); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      return copy();
+    }
+    if (k === "copy") return copy();
+    if (k === "x") return open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(t) + "&url=" + encodeURIComponent(u));
+    if (k === "facebook") return open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(u));
+    if (k === "whatsapp") return open("https://wa.me/?text=" + encodeURIComponent(t + " " + u));
+    if (k === "email") { location.href = "mailto:?subject=" + encodeURIComponent(t) + "&body=" + encodeURIComponent(u); say("Opening mail app"); }
+  });
+}
+
 // ---- walkthrough transport ----
 function showStop(i) {
   stop = Math.max(0, Math.min(STOPS.length - 1, i));
@@ -1157,6 +1227,8 @@ async function boot() {
   world = window.__arg3d; tour = window.__argTour;
   const fly = $("tour-flywheel");
   if (fly) { fly.hidden = true; const t = $("tour-fly-toggle"); if (t) t.setAttribute("aria-pressed", "false"); }
+  // move the night notice into the header chip row so it never sits under the year overlay
+  { const night = $("night"), tl = document.querySelector(".a3d-tl"); if (night && tl && night.parentElement !== tl) tl.append(night); }
   buildPark(window.__a3dland || null);
   if (parcelInfo && world.views) {
     // frame the whole square parcel block in the 220 acres view
@@ -1168,6 +1240,18 @@ async function boot() {
     };
     try { Object.defineProperty(world.views, "pasture", { get: frame, enumerable: true, configurable: true }); }
     catch (e) { world.views.pasture = frame(); }
+    // Golf view: close enough to read flags, holes, golfers and buggies on desktop and mobile
+    const half = (PARCEL_GRID_N - 1) / 2, gs = parcelInfo.parcelSideM;
+    const frameGolf = () => {
+      const asp = (world.camera && world.camera.aspect) || 1.6;
+      const fov = ((world.camera && world.camera.fov) || 50) * Math.PI / 180;
+      const W = asp < 1 ? 560 : 900; // fit a closer window on portrait phones so golfers, buggies and holes read
+      const d = Math.max(600, Math.min(1700, Math.round((W / 2) / (Math.tan(fov / 2) * Math.max(0.3, asp)))));
+      const gu = bc[0] + (3 - half) * gs, gv = bc[1] + (3.5 - half) * gs;
+      return [[gu, Math.round(d * 0.74), gv + Math.round(d * 0.64)], [gu, 0, gv]];
+    };
+    try { Object.defineProperty(world.views, "golf", { get: frameGolf, enumerable: true, configurable: true }); }
+    catch (e) { world.views.golf = frameGolf(); }
   }
   layoutOverlays();
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => layoutOverlays()); ro.observe(document.querySelector(".a3d-tl")); }
@@ -1176,6 +1260,7 @@ async function boot() {
   buildSkewer();
   buildRail();
   bindTransport();
+  bindShare();
   bindJoystick();
   loop();
   window.__argSkewer = { layers, MAP_LAYERS, solveAlignment, applyPreset, peelFromLayer,

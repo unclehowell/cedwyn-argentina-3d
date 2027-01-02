@@ -1,6 +1,6 @@
-// Argentina 3D client cache v0.10.1b: page network-first (never a stale front
+// Argentina 3D client cache v0.10.1c: page network-first (never a stale front
 // page), versioned assets cache-first, slice cached for offline use.
-const CACHE = 'argentina-3d-v0.10.1b';
+const CACHE = 'argentina-3d-v0.10.1c';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))

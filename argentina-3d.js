@@ -84,6 +84,10 @@ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
 const slateTex = canvasTex(512, (g, s) => { g.fillStyle = "#33373b"; g.fillRect(0, 0, s, s); const rows = 16, rh = s / rows;
   for (let r = 0; r < rows; r++) { let x = (r % 2) * -16; while (x < s) { const w = 26 + rnd() * 14, l = 52 + rnd() * 22; g.fillStyle = `hsl(${200 + rnd() * 30},${3 + rnd() * 5}%,${l * 0.42}%)`; g.fillRect(x + 1, r * rh + 1, w - 2, rh - 1.5); g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(x + 1, r * rh + rh - 3, w - 2, 3); x += w; } } });
 const slateN = canvasTex(512, (g, s) => { g.fillStyle = "rgb(128,128,255)"; g.fillRect(0, 0, s, s); const rh = s / 16; for (let r = 0; r < 16; r++) { g.fillStyle = "rgb(128,70,230)"; g.fillRect(0, r * rh + rh - 3, s, 3); g.fillStyle = "rgb(128,175,240)"; g.fillRect(0, r * rh, s, 2); } }, false);
+// v0.10.1c owner gate: fresh white limewash render for the Great House walls (not beige)
+const whiteLimeTex = canvasTex(512, (g, s) => { g.fillStyle = "#f8f7f2"; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 5200; i++) { const x = rnd() * s, y = rnd() * s, r = rnd() * 2.2 + 0.4, v = 236 + rnd() * 19; g.fillStyle = `rgba(${v},${v},${v - 4},${0.10 + rnd() * 0.16})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  for (let i = 0; i < 160; i++) { const x = rnd() * s, y = rnd() * s, l = 12 + rnd() * 46; g.strokeStyle = `rgba(255,255,252,${0.10 + rnd() * 0.14})`; g.lineWidth = 1 + rnd() * 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + rnd() * 2 - 1); g.stroke(); } });
 const soilTex = canvasTex(512, (g, s) => { g.fillStyle = "#9c8a62"; g.fillRect(0, 0, s, s);
   for (let i = 0; i < 9000; i++) { const x = rnd() * s, y = rnd() * s, r = rnd() * 1.8 + 0.3; g.fillStyle = `hsla(${30 + rnd() * 18},${12 + rnd() * 22}%,${38 + rnd() * 34}%,${0.35 + rnd() * 0.5})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   for (let i = 0; i < 1400; i++) { const x = rnd() * s, y = rnd() * s, a = rnd() * 6.3, l = 3 + rnd() * 9; g.strokeStyle = `hsla(${40 + rnd() * 12},${30 + rnd() * 25}%,${52 + rnd() * 22}%,.55)`; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } });
@@ -94,7 +98,7 @@ const lawnTex = canvasTex(256, (g, s) => { g.fillStyle = "#58703a"; g.fillRect(0
 const timberTex = canvasTex(256, (g, s) => { g.fillStyle = "#4a3a30"; g.fillRect(0, 0, s, s); for (let i = 0; i < 140; i++) { g.strokeStyle = `rgba(${20 + rnd() * 30},${14 + rnd() * 20},${10 + rnd() * 14},.5)`; g.lineWidth = 1 + rnd() * 2; g.beginPath(); const x = rnd() * s; g.moveTo(x, 0); g.bezierCurveTo(x + rnd() * 6, s * .3, x - rnd() * 6, s * .6, x + rnd() * 4, s); g.stroke(); } });
 
 const M = {
-  lime: new THREE.MeshStandardMaterial({ map: tex("tex/limewash.jpg?v=1"), normalMap: tex("tex/limewash_n.jpg?v=1", false), normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.93 }),
+  lime: new THREE.MeshStandardMaterial({ map: whiteLimeTex, normalMap: tex("tex/limewash_n.jpg?v=1", false), normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.95, color: 0xffffff }),
   stone: new THREE.MeshStandardMaterial({ map: tex("tex/stone.jpg?v=1"), normalMap: tex("tex/stone_n.jpg?v=1", false), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.95, color: 0xffffff }),
   stoneLime: new THREE.MeshStandardMaterial({ map: tex("tex/stone.jpg?v=1"), normalMap: tex("tex/stone_n.jpg?v=1", false), color: 0xf2ece2, roughness: 0.95 }),
   slate: new THREE.MeshStandardMaterial({ map: slateTex, normalMap: slateN, roughness: 0.62, metalness: 0.02, envMapIntensity: 0.9 }),
@@ -324,7 +328,10 @@ picks.forEach(p => farmGroup.add(p));
 // cut to the house group: no church, lane, hedges, meadow or garden), alone on the steppe. The drawn farm above stays as the fallback.
 { const drawn = farmGroup.children.filter(o => o.isMesh && !picks.includes(o));
   new GLTFLoader().load(new URL('models/tymawr.glb?v=0.2.3', import.meta.url).href, gl => {
-    gl.scene.traverse(o => { if (o.isMesh) { o.castShadow = !LOW; o.receiveShadow = true; } });
+    gl.scene.traverse(o => { if (o.isMesh) { o.castShadow = !LOW; o.receiveShadow = true;
+      // fresh white limewash render on the Great House walls (owner gate v0.10.1c)
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m => { if (m && /lime/i.test(m.name || "")) { m.map = whiteLimeTex; m.color.setHex(0xffffff); m.roughness = 0.95; m.needsUpdate = true; } }); } });
     drawn.forEach(o => { o.visible = false; }); farmGroup.add(gl.scene); window.__a3dmodel = 'glb';
     window.__a3dglb = gl.scene;
     if (window.__argTour && window.__argTour.state.stage < 8) gl.scene.visible = false;
