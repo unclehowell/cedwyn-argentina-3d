@@ -141,3 +141,5 @@ body.arg-street #arg-subtitle{bottom:max(196px,calc(env(safe-area-inset-bottom) 
 @media(prefers-reduced-transparency:reduce){
  #arg-settings-btn,.a3d-modal.arg-settings,#arg-rail .rail-btn,#arg-opacity,.a3d-tl .a3d-night{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(12,18,26,.96)}
 }
+/* Owner correction v0.10.3: no social share panel or share buttons on this page (the family theme injects .ghf-sh into <body>); the bucklerfamily header/footer stay. */
+.ghf-sh{display:none!important}
