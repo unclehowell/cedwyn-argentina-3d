@@ -466,10 +466,10 @@ function selectParcelsOld(land) {
 // terrain edge margin is never green.
 const PARCEL_GRID_N = 12; // search radius in 117.945 m parcel units around the farm
 const PATCH_POLYGON = [
-  [-546, -141], [-378, -378], [-158, -546], [158, -546], [378, -378], [546, -141],
-  [563, 70], [563, 264], [493, 440], [334, 563], [106, 563], [-106, 563],
-  [-334, 563], [-493, 442], [-563, 264], [-563, 70]
-]; // world offsets from the farm [east m, south m]; bbox -563..+563 both axes, centre = farm
+  [-612, -158], [-423, -423], [-177, -612], [177, -612], [423, -423], [612, -158],
+  [631, 78], [631, 296], [552, 493], [374, 631], [119, 631], [-119, 631],
+  [-374, 631], [-552, 495], [-631, 296], [-631, 78]
+]; // world offsets from the farm [east m, south m]; bbox -631..+631 both axes, centre = farm
 const PATCH_RANGE = 6; // parcel indices -6..6; parcel 0 is centred on the farm
 function selectParcels(land) {
   const s = Math.sqrt(PASTURE_TARGET_M2 / 64); // 117.945 m square parcel unit = 3.4375 acres
@@ -536,7 +536,7 @@ function selectParcels(land) {
       grid: "irregular patch on a " + (PATCH_RANGE * 2 + 1) + " × " + (PATCH_RANGE * 2 + 1) + " parcel unit grid",
       parcelSideM: +s.toFixed(3),
       parcelAcres: parcelArea / SQ_M_PER_ACRE,
-      blockSideM: 1126,
+      blockSideM: 1262,
       patchShape: "south-heavy irregular patch",
       blockCentreLocal: [0, 0],
       blockCentreWorld: [0, 0],
