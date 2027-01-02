@@ -543,7 +543,7 @@ const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let downAt = null;
 canvas.addEventListener("pointerdown", e => downAt = [e.clientX, e.clientY]);
 canvas.addEventListener("pointerup", e => { if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return; const r = canvas.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects(picks)[0]; if (hit) { $("cardt").textContent = hit.object.userData.name; $("cardd").textContent = hit.object.userData.basis; $("card").hidden = false; } else $("card").hidden = true; });
 $("cardx").onclick = () => $("card").hidden = true;
-document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => go(b.dataset.view));
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { if (window.__argWalk) { window.__argWalk.cancelAutoStart(); window.__argWalk.stopPlay(); } go(b.dataset.view); });
 $("hr").oninput = e => { state.hour = +e.target.value; $("night").hidden = true; applySun(); };
 $("nowb").onclick = () => { state.hour = null; $("night").hidden = true; applySun(); };
 document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => $(b.dataset.open).showModal());
