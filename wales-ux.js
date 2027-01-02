@@ -666,17 +666,17 @@ function buildGolf(park, parcels, info, prnd, c0) {
     holes.push({ gu, gv, tu, tv, gr, greenTop, ang });
   }
   // tall flag poles and big coloured flags at each cup
-  const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.42, 0.52, 22.0, 8), poleMat, holes.length);
+  const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5, 0.62, 28.0, 8), poleMat, holes.length);
   const flagGeo = new THREE.BufferGeometry();
-  flagGeo.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0, 6.4, 0, 12.8, 3.2, 0], 3));
+  flagGeo.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 0, 8.0, 0, 16.0, 4.0, 0], 3));
   flagGeo.setIndex([0, 1, 2]); flagGeo.computeVertexNormals();
   const flags = new THREE.InstancedMesh(flagGeo, new THREE.MeshStandardMaterial({ roughness: 0.75, side: THREE.DoubleSide, emissive: 0x111111 }), holes.length);
   const flagCols = [0xd81e1e, 0xf0b400, 0x1565d8, 0xffffff, 0xe85a10];
   holes.forEach((h, k) => {
     const [dx, dz] = toW(h.gu + 0.8, h.gv + 0.4), baseY = h.greenTop + 0.11;
     e.set(0, ROT + h.ang, 0); q.setFromEuler(e); sc.set(1, 1, 1);
-    v.set(dx, baseY + 11.0, dz); m4.compose(v, q, sc); poles.setMatrixAt(k, m4);
-    e.set(0, ROT + h.ang + 1.2, 0); q.setFromEuler(e); v.set(dx, baseY + 15.6, dz); m4.compose(v, q, sc); flags.setMatrixAt(k, m4);
+    v.set(dx, baseY + 14.0, dz); m4.compose(v, q, sc); poles.setMatrixAt(k, m4);
+    e.set(0, ROT + h.ang + 1.2, 0); q.setFromEuler(e); v.set(dx, baseY + 20.0, dz); m4.compose(v, q, sc); flags.setMatrixAt(k, m4);
     flags.setColorAt(k, col.setHex(flagCols[k % flagCols.length]));
   });
   poles.castShadow = flags.castShadow = true;
@@ -696,7 +696,7 @@ function buildGolf(park, parcels, info, prnd, c0) {
   const curve = new THREE.CatmullRomCurve3(holes.map(h => new THREE.Vector3(h.gu, 0, h.gv)), false, "catmullrom", 0.35);
   ribbon(curve.getPoints(240).map(p => [p.x, p.z]), 4.6, pathMat);
   // oversized golf buggies along the path (clear at 220-acre view)
-  const NB = 8, BS = 2.2;
+  const NB = 8, BS = 3.0;
   const bodies = new THREE.InstancedMesh(new THREE.BoxGeometry(2.8 * BS, 1.1 * BS, 5.0 * BS), new THREE.MeshStandardMaterial({ roughness: 0.55 }), NB);
   const roofs = new THREE.InstancedMesh(new THREE.BoxGeometry(3.1 * BS, 0.24 * BS, 4.2 * BS), new THREE.MeshStandardMaterial({ color: 0x1f3329, roughness: 0.8 }), NB);
   const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16 * BS, 2.3 * BS, 0.16 * BS), new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.7 }), NB * 4);
@@ -716,7 +716,7 @@ function buildGolf(park, parcels, info, prnd, c0) {
   [bodies, roofs, posts, wheels].forEach(m => { m.instanceMatrix.needsUpdate = true; group.add(m); });
   if (bodies.instanceColor) bodies.instanceColor.needsUpdate = true;
   // oversized golfers around the greens: bright shirts, white caps and golf bags
-  const NG = 26, GS = 2.2;
+  const NG = 26, GS = 3.0;
   const torsos = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1 * GS, 1.7 * GS, 0.68 * GS), new THREE.MeshStandardMaterial({ roughness: 0.85 }), NG);
   const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.4 * GS, 10, 8), new THREE.MeshStandardMaterial({ roughness: 0.9 }), NG);
   const hats = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.84 * GS, 0.84 * GS, 0.14 * GS, 12), new THREE.MeshStandardMaterial({ roughness: 0.7 }), NG);
@@ -1245,8 +1245,8 @@ async function boot() {
     const frameGolf = () => {
       const asp = (world.camera && world.camera.aspect) || 1.6;
       const fov = ((world.camera && world.camera.fov) || 50) * Math.PI / 180;
-      const W = asp < 1 ? 560 : 900; // fit a closer window on portrait phones so golfers, buggies and holes read
-      const d = Math.max(600, Math.min(1700, Math.round((W / 2) / (Math.tan(fov / 2) * Math.max(0.3, asp)))));
+      const W = asp < 1 ? 460 : 900; // fit a closer window on portrait phones so golfers, buggies and holes read
+      const d = Math.max(520, Math.min(1700, Math.round((W / 2) / (Math.tan(fov / 2) * Math.max(0.3, asp)))));
       const gu = bc[0] + (3 - half) * gs, gv = bc[1] + (3.5 - half) * gs;
       return [[gu, Math.round(d * 0.74), gv + Math.round(d * 0.64)], [gu, 0, gv]];
     };
