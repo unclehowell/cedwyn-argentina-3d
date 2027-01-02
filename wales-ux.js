@@ -1260,10 +1260,14 @@ async function boot() {
   buildRail();
   bindTransport();
   // Playback/Interactive toggle (top-centre) and the modal tour-mode buttons:
-  // choosing anything other than guided stops the 2027–2037 playback at once.
+  // switch the tour mode, and choose anything other than guided stops the
+  // 2027–2037 playback at once. construction-tour.js binds only the modal
+  // buttons by id, so the top-centre toggle calls setMode itself.
   document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
     cancelAutoStart();
     if (b.dataset.mode !== "guided") stopPlay();
+    const t = window.__argTour;
+    if (t && typeof t.setMode === "function" && t.state.mode !== b.dataset.mode) t.setMode(b.dataset.mode);
   }));
   bindJoystick();
   loop();
